@@ -10,6 +10,7 @@ export const InstructionCode = {
   play: 0x01,
   stop: 0x02,
   startTrack: 0x03,
+  signal: 0x04,
   startDeferred: 0x05,
   setLevel: 0x07,
   raiseLevel: 0x08,
@@ -22,7 +23,7 @@ export const InstructionCode = {
 } as const;
 
 /** The number of bytes after each code. */
-const operandSizes = [0, 5, 1, 2, 1, 1, 2, 2, 2, 2, 4, 4, 4, 0, 1, 0, 2, 4, 4];
+export const operandSizes = [0, 5, 1, 2, 1, 1, 2, 2, 2, 2, 4, 4, 4, 0, 1, 0, 2, 4, 4];
 
 /** One step in the small program that a track is. */
 export interface Instruction {
@@ -56,3 +57,13 @@ export const toSigned = (byte: number) => (byte << 24) >> 24;
 
 export const toAddress = ([high, middle, low]: readonly number[]) =>
   (high << 16) | (middle << 8) | low;
+
+/** The bytes of the instructions, as `readInstructions()` reads them. */
+export function writeInstructions(instructions: readonly Instruction[]): Uint8Array {
+  return Uint8Array.from(
+    instructions.flatMap(({ wait, code, operands }) => {
+      const stored = wait === Infinity ? FOREVER : wait;
+      return [stored >> 8, stored & 0xff, code, ...operands];
+    }),
+  );
+}

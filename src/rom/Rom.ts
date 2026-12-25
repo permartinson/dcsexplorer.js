@@ -61,9 +61,9 @@ export class Rom {
     return this.files.reduce((sum, { size }) => sum + size, 0);
   }
 
-  /** The files to save after `rom.sounds.edit()`. Empty if nothing has changed. */
+  /** The files to save after `rom.sounds.edit()` or `rom.tracks.edit()`. Empty if nothing has changed. */
   public get changedFiles(): ChangedFile[] {
-    return [...this.sounds.changedFiles]
+    return [...new Set([...this.sounds.changedFiles, ...this.tracks.changedFiles])]
       .sort((a, b) => a - b)
       .map((file) => {
         const { inputIndex, chip } = this.files[file];

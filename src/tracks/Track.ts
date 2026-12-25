@@ -25,6 +25,7 @@ export interface TrackData {
   readonly events: readonly TrackEvent[];
   readonly loop: FrameRange | undefined;
   readonly frameCount: number;
+  readonly isEdited: boolean;
 }
 
 /**
@@ -50,6 +51,8 @@ export class Track implements TrackData {
   public readonly loop: FrameRange | undefined;
   /** The length in frames, one time through the loop. */
   public readonly frameCount: number;
+  /** True after `rom.tracks.edit()`, until `revert()`. */
+  public readonly isEdited: boolean;
 
   constructor(data: TrackData) {
     this.number = data.number;
@@ -60,6 +63,7 @@ export class Track implements TrackData {
     this.events = data.events;
     this.loop = data.loop;
     this.frameCount = data.frameCount;
+    this.isEdited = data.isEdited;
   }
 
   /** The length in seconds, one time through the loop. */

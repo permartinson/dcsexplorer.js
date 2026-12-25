@@ -21,6 +21,19 @@ export type { SampleRange } from "./sounds/wav.js";
 export type { SoundInfo, SoundOptions, Sounds } from "./sounds/Sounds.js";
 export { FRAME_SECONDS, SAMPLE_RATE } from "./time.js";
 export type { FrameRange, TrackEvent } from "./tracks/playTrack.js";
+export type {
+  EndStep,
+  LevelStep,
+  LoopEndStep,
+  LoopStartStep,
+  OtherStep,
+  PlayStep,
+  SignalStep,
+  StartDeferredStep,
+  StartTrackStep,
+  StopStep,
+  TrackStep,
+} from "./tracks/steps.js";
 export type { Track, TrackSound } from "./tracks/Track.js";
 export type { Tracks } from "./tracks/Tracks.js";
 

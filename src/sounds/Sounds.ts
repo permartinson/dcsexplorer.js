@@ -56,6 +56,8 @@ export class Sounds implements Iterable<DcsSound | null> {
   private readonly addresses: readonly number[];
   private readonly editor: SoundEditor;
   private uses: ReadonlyMap<number, SoundUse> | undefined;
+  /** The `tracks.revision` that `uses` was made for. */
+  private usesRevision = 0;
 
   constructor(
     private readonly ctx: RomContext,
@@ -148,11 +150,13 @@ export class Sounds implements Iterable<DcsSound | null> {
 
   private update(): void {
     this.tracks.update();
-    this.uses = undefined;
   }
 
   private useOf(address: number): SoundUse {
-    this.uses ??= findUses(this.tracks);
+    if (!this.uses || this.usesRevision !== this.tracks.revision) {
+      this.uses = findUses(this.tracks);
+      this.usesRevision = this.tracks.revision;
+    }
     return this.uses.get(address) ?? { level: DEFAULT_LEVEL, tracks: [], isLooped: false };
   }
 }

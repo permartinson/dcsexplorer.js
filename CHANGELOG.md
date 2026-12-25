@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- `rom.tracks.steps()` gives what a track does as a list of steps with times, and `rom.tracks.edit()` puts a changed list back. Change when sounds start, which sounds are played and how many times, levels, loops and everything else in a track.
+- `rom.tracks.get()` and `rom.tracks.mix()` can take steps, to see and hear a changed track before the ROM changes.
+- `rom.tracks.revert()` puts back one track or all of them, and `track.isEdited` tells which are changed.
+- A track that gets longer, or shares its bytes with another, moves to unused space in the ROM. The checksums stay the same.
+- The error code `invalid-track`.
+
 ## [0.4.0] - 2026-12-25
 
 ### Added

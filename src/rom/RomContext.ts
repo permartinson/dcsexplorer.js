@@ -32,6 +32,16 @@ export class RomContext {
     return { file, offset };
   }
 
+  /** The address for a file and position: the opposite of `locate()`. */
+  public addressOf({ file, offset }: FilePosition): number {
+    return (file << this.catalog.chipShift) | offset;
+  }
+
+  /** Where the list of tracks has the address of the track. */
+  public trackPointer(number: number): FilePosition {
+    return this.locate(this.catalog.trackListPointer + number * POINTER_SIZE);
+  }
+
   /** Reads a number, highest byte first. */
   public read(address: number, byteCount: number): number {
     const { file, offset } = this.locate(address);

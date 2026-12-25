@@ -80,7 +80,7 @@ for (const { inputIndex, bytes } of rom.changedFiles) writeFileSync(`new-${input
 - `rom.game.name`: the text at the start of the first file, for example `World Cup Soccer (c)1993 Williams`. Empty if there is none.
 - `rom.files`: the sound ROMs in order. Each has `chip` (2 for U2 or S2), `inputIndex` (its position in the array you loaded), `size` and `checksum`, with `stored`, `calculated` and `isValid`.
 - `rom.size`: the size of all files in bytes.
-- `rom.changedFiles`: the files to save after `rom.sounds.edit()`, each with `inputIndex`, `chip` and `bytes`. Empty if nothing has changed.
+- `rom.changedFiles`: the files to save after `rom.sounds.edit()` or `rom.tracks.edit()`, each with `inputIndex`, `chip` and `bytes`. Empty if nothing has changed.
 
 ### `rom.sounds`
 
@@ -120,8 +120,11 @@ A `DcsSound` with exactly the samples that the game will play, so listen to it b
 The game asks the sound board for a track by its number. A track is a small program that plays sounds after each other or at the same time, on different channels. Music often has an intro and then a part that repeats.
 
 - `rom.tracks.count` and `rom.tracks.numbers`: how many tracks there are, and their numbers. Most games skip many numbers.
-- `rom.tracks.get(number)`: the `Track` with the number, or `null`. `rom.tracks` can also be used in a `for...of` loop.
-- `rom.tracks.mix(number)`: plays the whole track and returns a `MixedTrack`, or `null` if there is no such track, if it plays nothing or if a sound is damaged. All its sounds, and the tracks that it starts, are mixed together with the levels and fades that the track has, exactly as in the sound board. A part that repeats is played once.
+- `rom.tracks.get(number, steps?)`: the `Track` with the number, or `null`. `rom.tracks` can also be used in a `for...of` loop. With `steps` it is the track as it would be with them, and nothing changes.
+- `rom.tracks.mix(number, steps?)`: plays the whole track and returns a `MixedTrack`, or `null` if there is no such track, if it plays nothing or if a sound is damaged. All its sounds, and the tracks that it starts, are mixed together with the levels and fades that the track has, exactly as in the sound board. A part that repeats is played once. With `steps` it plays them instead, so that you can listen before you change the track.
+- `rom.tracks.steps(number)`: what the track does, step by step, or `null` if there is no such track or if it only asks for another one. See [Changing tracks](#changing-tracks).
+- `rom.tracks.edit(number, steps)`: replaces everything that the track does.
+- `rom.tracks.revert(number?)`: puts back the track that the ROM had when it was loaded, or all of them without a number.
 - `rom.tracks.toText()`: all tracks as text.
 
 ### `MixedTrack`
@@ -138,6 +141,7 @@ The game asks the sound board for a track by its number. A track is a small prog
 - `track.events`: where the track starts other tracks. `start-track` starts `track`. `start-deferred` is a place in the music where a track that the game has asked for can take over.
 - `track.deferredTrack`: some tracks do nothing but ask for another one, which starts at the next `start-deferred`. This is its number, otherwise `undefined`.
 - `track.frameCount` and `track.duration`: the length, one time through the loop.
+- `track.isEdited`: `true` after `rom.tracks.edit()`, until `revert()`.
 - `track.toText()`: the track as text. Times are in seconds:
 
 ```
@@ -181,6 +185,41 @@ const sound = rom.sounds.encode(5, samples, {
 
 `edit()` changes nothing but the bytes of the old sound. Two of them are used to keep the checksum of the file the same, so only the files with changed sounds need to be replaced in the machine.
 
+### Changing tracks
+
+A track is a list of steps. Read them, change them, listen, and put them back:
+
+```javascript
+const steps = rom.tracks.steps(0x0104);
+// [
+//   { frame: 0, type: "play", sound: 312, channel: 2, repeats: 1 },
+//   { frame: 75, type: "play", sound: 12, channel: 1, repeats: 1 },
+//   { frame: 441, type: "end" }
+// ]
+steps[1].frame += 26; // 0.2 seconds later
+writeFileSync("listen-first.wav", rom.tracks.mix(0x0104, steps).toWav());
+rom.tracks.edit(0x0104, steps);
+```
+
+`frame` is the time from the start of the track, in whole frames of 7.68 ms. Moving a step doesn't move the others. Steps can be added, removed and given in any order. Those with the same frame happen in the order they have.
+
+| `type` | What it does |
+|---|---|
+| `play` | Plays `sound`, an index in `rom.sounds`, on `channel`, `repeats` times in a row. 0 is until something stops it. What was playing on the channel stops. |
+| `stop` | Stops what plays on `channel`. |
+| `set-level`, `raise-level`, `lower-level` | Changes how loud `channel` is, from -128 to 127: to `level`, or by `level`. With `fade` it takes that many frames, and without it happens at once. |
+| `loop-start`, `loop-end` | What is between them is played `passes` times. 0 is until another track takes over. |
+| `start-track` | Starts the track with the number `track`. |
+| `start-deferred` | If the game has asked for a deferred track on `channel`, it starts here. |
+| `signal` | Sends `value` to the game program. Corvette and Junk Yard do it often, probably to move something in time with the sound, so move the signals together with their sound. |
+| `end` | The last step. It also stops the sound on the track's own channel. |
+| `wait-forever` | The last step in a track that goes on until another one takes over. Its `frame` has no meaning. |
+| `other` | A `code` with `operands` that the library doesn't know. |
+
+What is in a loop has its times as in the first pass, and what comes after a loop doesn't count the other passes.
+
+A track that needs more bytes than before, or that shares its bytes with another track, moves to unused space at the end of a sound ROM. The library takes for granted that space filled with `FF` is unused. Two bytes there keep the checksum of the file the same. In the tested games all tracks are in the first sound ROM (U2 or S2), so that is the file that changes.
+
 ### Errors
 
 When something can't be done the library throws a `DcsExplorerError`. It is an `Error` with a `message` in English and a `code` that a program can compare with. The messages can change between versions, but the codes stay the same:
@@ -193,7 +232,8 @@ When something can't be done the library throws a `DcsExplorerError`. It is an `
 | `several-games` | There are first sound ROMs from more than one game or version. |
 | `damaged` | The tracks can't be read, or there is no sound to replace at the index. |
 | `invalid-sound` | The samples or the options for a new sound can't be used. |
-| `no-room` | A new sound can't be made small enough for its place. |
+| `invalid-track` | The steps for a track can't be used, or there is no track with steps at the number. |
+| `no-room` | A new sound can't be made small enough for its place, or there is no free space left for a longer track. |
 
 A sound ROM with the wrong checksum is loaded anyway, if its label shows where it belongs. `checksum.isValid` is then `false`.
 
@@ -207,6 +247,7 @@ ROM files are never part of the repository. To run all tests, put the sound ROMs
 
 - `tests/reference/` has a fingerprint of every sound in the tested games, made with the original DCSExplorer. The library must give the same samples. The files that end in `.tracks.txt` have the mixed tracks.
 - `tests/editReference*.test.ts` replace sounds in every game, and check that everything else is as before.
+- `tests/stepReference.test.ts` changes tracks in every game, and checks that everything else is as before.
 - `tests/snapshots/` shows what the library finds in each game, so that a change is always noticed.
 
 ## License

@@ -7,7 +7,9 @@
  * - `several-games`: the files have the first sound ROM of more than one game or version.
  * - `damaged`: something in the ROM can't be read.
  * - `invalid-sound`: the samples or the settings for a new sound can't be used.
- * - `no-room`: a new sound can't be made small enough for its place in the ROM.
+ * - `invalid-track`: the steps for a track can't be used.
+ * - `no-room`: a new sound can't be made small enough for its place in the ROM, or there is no
+ *   free space left for a longer track.
  */
 export type DcsExplorerErrorCode =
   | "not-a-dcs-rom"
@@ -16,6 +18,7 @@ export type DcsExplorerErrorCode =
   | "several-games"
   | "damaged"
   | "invalid-sound"
+  | "invalid-track"
   | "no-room";
 
 /** An error that the library throws on purpose. */
