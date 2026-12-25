@@ -13,7 +13,7 @@ export const overlapCoefficients = [
   0x8463, 0x8326, 0x816e, 0x8030,
 ];
 
-function reverseBits(value: number, bitCount: number): number {
+export function reverseBits(value: number, bitCount: number): number {
   let reversed = 0;
   for (let i = 0; i < bitCount; i++) reversed |= ((value >> i) & 1) << (bitCount - 1 - i);
   return reversed;
@@ -24,8 +24,8 @@ function toFraction(value: number): number {
 }
 
 const steps = Array.from({ length: 128 }, (_, i) => i);
-const sines = steps.map((step) => toFraction(-Math.sin((Math.PI * step) / 128)));
-const cosines = steps.map((step) => toFraction(-Math.cos((Math.PI * step) / 128)));
+export const sines = steps.map((step) => toFraction(-Math.sin((Math.PI * step) / 128)));
+export const cosines = steps.map((step) => toFraction(-Math.cos((Math.PI * step) / 128)));
 const blockSines = steps.map((block) => sines[reverseBits(block, 7)]);
 const blockCosines = steps.map((block) => cosines[reverseBits(block, 7)]);
 
@@ -34,7 +34,7 @@ const samplePositions = Array.from({ length: FRAME_SIZE }, (_, i) =>
   i % 2 === 0 ? reverseBits(i, 9) : reverseBits(i - 1, 9) + 1,
 );
 
-/** Turns the frequencies of one frame into samples. Remembers the overlap between frames. */
+/** Turns the frequencies of one frame into samples, as the games from 1994 and on. Remembers the overlap between frames. */
 export class InverseTransform {
   private readonly overlap = new Int16Array(OVERLAP);
 

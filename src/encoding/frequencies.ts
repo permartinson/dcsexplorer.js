@@ -43,7 +43,7 @@ export function framesFor(sampleCount: number): number {
 
 /** The opposite of what the decoder does, except for the rounding. */
 export function toFrequencies(samples: ArrayLike<number>, level: number): Frequencies[] {
-  const { multiplier, shift } = frameGain(level);
+  const { multiplier, shift } = frameGain(level, "1994");
   const scale = -1 / (FRAME_SIZE * (multiplier / 65536 / 2 ** shift));
   const windowed = new Float64Array(FRAME_SIZE);
   return Array.from({ length: framesFor(samples.length) }, (_, frame) => {

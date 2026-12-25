@@ -3,17 +3,17 @@ import {
   BAND_COUNT,
   bandTypeTable,
   END_OF_BANDS,
+  HALF_DENSITY,
   samplesPerBand,
   scaleChangeSubtype0,
   scaleChangeSubtype3,
   scaleFactor,
+  scaleSample,
 } from "./bands.js";
 import type { BitReader } from "./BitReader.js";
 import { bandTypeChangeCode, sampleCodes, TWO_ZEROS } from "./codebooks.js";
-import { saturate, wrap } from "./fixedPoint.js";
-import { FRAME_BUFFER_SIZE } from "./InverseTransform.js";
-
-const HALF_DENSITY = 0x40;
+import { moveFirstFrequency } from "./Decoder.js";
+import type { Decoder } from "./Decoder.js";
 
 /**
  * Decodes the frames of one sound in the 1994 format, used by every DCS game except Indiana Jones,
@@ -23,7 +23,7 @@ const HALF_DENSITY = 0x40;
  * first three bytes, bits that select the type and subtype of the sound (0x80). Each frame starts
  * with the change in type for every band, followed by the samples band by band.
  */
-export class FrameDecoder {
+export class FrameDecoder implements Decoder {
   private readonly bandHeaders: number[];
   private readonly isType1: boolean;
   private readonly scaleChanges: readonly number[];
@@ -41,9 +41,8 @@ export class FrameDecoder {
     this.reader = reader;
   }
 
-  /** Decodes the next frame to frequencies, ready for the inverse transform. */
-  decode(multiplier: number): Int16Array {
-    const frame = new Int16Array(FRAME_BUFFER_SIZE);
+  public addFrame(mix: Int16Array, multiplier: number): void {
+    const secondBefore = mix[1];
     const previousTypes = [...this.bandTypes];
     for (let band = 0; band < this.bandTypes.length; band++) this.readBandType(band);
 
@@ -57,14 +56,13 @@ export class FrameDecoder {
         continue;
       }
       const { type, scaleCode } = this.bandFormat(band, previousTypes[band]);
+      const factor = scaleFactor(scaleCode);
       for (const sample of this.readSamples(type, sampleCount)) {
-        frame[position] = scale(sample, scaleCode, multiplier);
+        mix[position] += scaleSample(sample, factor, multiplier);
         position += isHalf ? 2 : 1;
       }
     }
-    frame[0] = saturate(frame[1]);
-    frame[1] = 0;
-    return frame;
+    moveFirstFrequency(mix, secondBefore);
   }
 
   private readBandType(band: number): void {
@@ -102,9 +100,4 @@ export class FrameDecoder {
     }
     return samples;
   }
-}
-
-function scale(sample: number, scaleCode: number, multiplier: number): number {
-  const scaled = wrap(sample * scaleFactor(scaleCode));
-  return wrap(Math.floor(((scaled & 0xffff) + scaled * multiplier) / 65536));
 }

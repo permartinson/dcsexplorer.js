@@ -1,4 +1,5 @@
 import { measureSound } from "../decoding/decodeSound.js";
+import type { SoundFormat } from "../decoding/format.js";
 import { DcsExplorerError } from "../DcsExplorerError.js";
 import type { FilePosition, RomContext } from "../rom/RomContext.js";
 
@@ -49,7 +50,9 @@ export class TrackEditor {
       const isHere = (address: number) => ctx.locate(address).file === file;
       const lastSound = soundAddresses.filter(isHere).pop();
       const soundEnd =
-        lastSound === undefined ? 0 : findSoundEnd(data, ctx.locate(lastSound).offset);
+        lastSound === undefined
+          ? 0
+          : findSoundEnd(data, ctx.locate(lastSound).offset, ctx.catalog.format);
       return findFreeSpace(data, soundEnd);
     });
     this.sharing = findSharing(places);
@@ -163,9 +166,9 @@ const toPointer = (address: number) => [address >> 16, (address >> 8) & 0xff, ad
  * The sound can end with many bytes that look like unused space, as one in Junk Yard does. Where a
  * damaged sound ends isn't known, so everything after it is in use.
  */
-function findSoundEnd(data: Uint8Array, offset: number): number {
+function findSoundEnd(data: Uint8Array, offset: number, format: SoundFormat): number {
   try {
-    return offset + measureSound(data, offset);
+    return offset + measureSound(data, offset, format);
   } catch (error) {
     if (error instanceof DcsExplorerError) return data.length;
     throw error;

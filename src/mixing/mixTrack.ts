@@ -19,7 +19,9 @@ export function mixTrack(
   findTrack: SoundSource["findTrack"],
 ): MixedTrack | null {
   if (!findTrack(number)) return null;
+  const { format } = ctx.catalog;
   const board = new SoundBoard({
+    format,
     findTrack,
     readFrameCount: (address) => {
       const { file, offset } = ctx.locate(address);
@@ -27,7 +29,7 @@ export function mixTrack(
     },
     openSound: (address) => {
       const { file, offset } = ctx.locate(address);
-      return new SoundReader(ctx.data[file], offset);
+      return new SoundReader(ctx.data[file], offset, format);
     },
   });
   try {

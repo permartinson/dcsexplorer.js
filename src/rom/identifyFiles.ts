@@ -8,8 +8,6 @@ import type { RomFile } from "./RomFile.js";
 export interface FoundGame {
   /** What the first file says about the game. */
   readonly game: GameInfo;
-  /** False for the games from 1993, whose sounds the library can't read. */
-  readonly isSupported: boolean;
   /** The files that belong to the game, starting with U2 or S2. */
   readonly files: readonly RomFile[];
   /** The numbers of the chips whose files are missing: 3 for U3 or S3 and so on. */
@@ -40,7 +38,7 @@ export function identifyFiles(input: readonly Uint8Array[]): IdentifiedFiles {
     if (catalog === undefined) return [];
     const { files, missingChips } = findFiles(candidates, first, catalog);
     const game = readGameInfo(first.bytes);
-    return [{ game, isSupported: !catalog.isFrom1993, files, missingChips }];
+    return [{ game, files, missingChips }];
   });
   const used = new Set(games.flatMap(({ files }) => files.map(({ inputIndex }) => inputIndex)));
   const others = candidates

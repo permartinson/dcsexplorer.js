@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { DCSExplorer } from "../../src/DCSExplorer.js";
-import { games, readFiles, romDir } from "./roms.js";
+import { games, loadGame, readFiles, romDir } from "./roms.js";
 import { signalToNoise } from "./quality.js";
 
 const PARTS = 4;
@@ -11,7 +11,8 @@ const MOVE_BY = 100;
 /** Replaces some sounds in every game with new encodings of themselves. */
 export function testEditedSounds(part: number): void {
   if (games.length === 0) test.skip(`no games found in ${romDir}`, () => {});
-  for (const game of games.filter((_, i) => i % PARTS === part)) {
+  const ownGames = games.filter((_, i) => i % PARTS === part);
+  for (const game of ownGames.filter((name) => loadGame(name).sounds.canEncode)) {
     test(`${game} keeps everything but the sounds that are replaced`, () => {
       const files = readFiles(game);
       const rom = DCSExplorer.load(files);

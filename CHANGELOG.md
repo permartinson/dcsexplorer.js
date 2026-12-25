@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- The three games from 1993 can be read: Star Trek: The Next Generation, Indiana Jones and Judge Dredd. Their sounds can be played and exported, and their tracks can be mixed and changed. Every sound and track in Star Trek is the same as in the original DCSExplorer. So is what could be tested of the other two: U2 of Indiana Jones, and U5 and U9 of Judge Dredd.
+- `rom.sounds.canEncode` tells if the sounds can be replaced. It is `false` for the games from 1993.
+- `every` in a `signal` step, for the signals that Indiana Jones and Judge Dredd can send again and again.
+
+### Changed
+
+- `DCSExplorer.load()` doesn't refuse games from 1993. `rom.sounds.encode()` and `rom.sounds.edit()` throw `unsupported-format` for them instead.
+
+### Removed
+
+- `isSupported` in the result of `DCSExplorer.identify()`, since all games with DCS sound can be read.
+
 ## [0.5.0] - 2026-12-25
 
 ### Added

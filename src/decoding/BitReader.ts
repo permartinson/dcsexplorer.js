@@ -25,6 +25,12 @@ export class BitReader {
     return bit;
   }
 
+  readUnsigned(bitCount: number): number {
+    let value = 0;
+    for (let i = 0; i < bitCount; i++) value = value * 2 + this.readBit();
+    return value;
+  }
+
   readSigned(bitCount: number): number {
     let value = -this.readBit();
     for (let i = 1; i < bitCount; i++) value = value * 2 + this.readBit();

@@ -15,9 +15,11 @@ DCSExplorer.js is an independent project. It is not affiliated with, endorsed by
 
 ## Games
 
-The library reads the format that the games have from 1994 and on. It is tested with World Cup Soccer, The Flintstones, Corvette, Jack\*Bot, Junk Yard, Medieval Madness (1.0 and 0.20) and Cactus Canyon. Others should work, but haven't been tried.
+The library reads all games with DCS sound. It is tested with World Cup Soccer, The Flintstones, Corvette, Jack\*Bot, Junk Yard, Medieval Madness (1.0 and 0.20), Cactus Canyon and Star Trek: The Next Generation. Others should work, but haven't been tried.
 
-Indiana Jones, Judge Dredd and Star Trek: The Next Generation, from 1993, have an older format that the library can't read. Games from before that don't have DCS sound.
+Indiana Jones, Judge Dredd and Star Trek: The Next Generation, from 1993, have older formats. Their sounds can be played and exported and their tracks can be changed, but the sounds can't be replaced yet. Indiana Jones is only tested with its first sound ROM (U2), and Judge Dredd with two of its eight (U5 and U9). What is in them gives the same samples as in the original DCSExplorer.
+
+Games from before that don't have DCS sound.
 
 ## Installation
 
@@ -70,7 +72,7 @@ for (const { inputIndex, bytes } of rom.changedFiles) writeFileSync(`new-${input
 - `DCSExplorer.load(files)`: reads the sound ROMs of one game, as an array of `Uint8Array`, and returns a `Rom`. A game has several sound ROMs that are used together: the first (U2 or S2) has the list of tracks, and the sounds are spread over all of them. They are recognized by their contents, so the order doesn't matter, and other files, such as the game ROM, are ignored. The data is copied. Several games can be open at the same time.
 
 - `DCSExplorer.identify(files)`: tells what the files are, without reading the sounds. Use it when files can come one at a time, or when you don't know what they are. It takes any files and doesn't throw. Copies of the same file count once. It returns:
-  - `games`: one for each first sound ROM (U2 or S2), since only that one knows which others belong to the game. Each has `game.name`, `files` (as `rom.files`), `missingChips` (for example `[3, 5]` when U3 and U5 are missing) and `isSupported`, which is `false` for the games from 1993.
+  - `games`: one for each first sound ROM (U2 or S2), since only that one knows which others belong to the game. Each has `game.name`, `files` (as `rom.files`), `missingChips` (for example `[3, 5]` when U3 and U5 are missing).
   - `others`: files that belong to none of the games, with `inputIndex` and `chip`. `chip` is the number of the chip if the file is labelled as a DCS sound ROM, otherwise `undefined`.
 
 ### `Rom`
@@ -99,6 +101,7 @@ The ROM has no list of sounds and no names for them. These are the sounds that t
   - `tracks`: the numbers of the tracks that play it.
   - `isLooped`: `true` if a track plays it over and over, with nothing in between.
 
+- `rom.sounds.canEncode`: `false` for the games from 1993, whose sounds can't be replaced yet.
 - `rom.sounds.encode(index, samples, options?)`: makes a new sound for the place of the sound at the index and returns an `EncodedSound`. Nothing in the ROM changes. See [Replacing sounds](#replacing-sounds).
 - `rom.sounds.edit(index, sound)`: replaces the sound with an `EncodedSound`, for all tracks that play it.
 - `rom.sounds.revert(index?)`: puts back the sound that the ROM had when it was loaded, or all of them without an index.
@@ -211,7 +214,7 @@ rom.tracks.edit(0x0104, steps);
 | `loop-start`, `loop-end` | What is between them is played `passes` times. 0 is until another track takes over. |
 | `start-track` | Starts the track with the number `track`. |
 | `start-deferred` | If the game has asked for a deferred track on `channel`, it starts here. |
-| `signal` | Sends `value` to the game program. Corvette and Junk Yard do it often, probably to move something in time with the sound, so move the signals together with their sound. |
+| `signal` | Sends `value` to the game program. Corvette and Junk Yard do it often, probably to move something in time with the sound, so move the signals together with their sound. With `every`, which only games from 1993 can have, it is sent again and again with that many frames between. |
 | `end` | The last step. It also stops the sound on the track's own channel. |
 | `wait-forever` | The last step in a track that goes on until another one takes over. Its `frame` has no meaning. |
 | `other` | A `code` with `operands` that the library doesn't know. |
@@ -227,7 +230,7 @@ When something can't be done the library throws a `DcsExplorerError`. It is an `
 | `code` | Meaning |
 |---|---|
 | `not-a-dcs-rom` | None of the files is the first sound ROM (U2 or S2) of a DCS game. |
-| `unsupported-format` | The game is from 1993 and has the older format. |
+| `unsupported-format` | The game is from 1993, so its sounds can't be replaced. See `rom.sounds.canEncode`. |
 | `missing-file` | One or more of the sound ROMs are missing. The message says which. |
 | `several-games` | There are first sound ROMs from more than one game or version. |
 | `damaged` | The tracks can't be read, or there is no sound to replace at the index. |

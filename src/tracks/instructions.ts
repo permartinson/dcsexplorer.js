@@ -1,4 +1,5 @@
 import { DcsExplorerError } from "../DcsExplorerError.js";
+import type { SoundFormat } from "../decoding/format.js";
 import type { RomContext } from "../rom/RomContext.js";
 
 const WAIT_SIZE = 2;
@@ -22,8 +23,18 @@ export const InstructionCode = {
   loopEnd: 0x0f,
 } as const;
 
+const sizes1994 = [0, 5, 1, 2, 1, 1, 2, 2, 2, 2, 4, 4, 4, 0, 1, 0, 2, 4, 4];
+/** Code 6 did nothing, and the last three codes weren't there. */
+const sizes1993 = [0, 5, 1, 2, 1, 1, 0, 2, 2, 2, 4, 4, 4, 0, 1, 0];
+/** A signal also had the time until it was sent again. */
+const sizes1993Early = [0, 5, 1, 2, 3, 1, 0, 2, 2, 2, 4, 4, 4, 0, 1, 0];
+
 /** The number of bytes after each code. */
-export const operandSizes = [0, 5, 1, 2, 1, 1, 2, 2, 2, 2, 4, 4, 4, 0, 1, 0, 2, 4, 4];
+export const operandSizes: Readonly<Record<SoundFormat, readonly number[]>> = {
+  "1993-early": sizes1993Early,
+  "1993": sizes1993,
+  "1994": sizes1994,
+};
 
 /** One step in the small program that a track is. */
 export interface Instruction {
@@ -40,7 +51,7 @@ export function readInstructions(ctx: RomContext, address: number): Instruction[
   for (;;) {
     const wait = ctx.read(position, WAIT_SIZE);
     const code = ctx.read(position + WAIT_SIZE, CODE_SIZE);
-    const size = operandSizes[code];
+    const size = operandSizes[ctx.catalog.format][code];
     if (size === undefined) {
       throw new DcsExplorerError("damaged", "A track has an instruction that doesn't exist.");
     }

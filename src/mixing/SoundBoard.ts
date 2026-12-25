@@ -1,4 +1,5 @@
 import type { SoundReader } from "../decoding/decodeSound.js";
+import type { SoundFormat } from "../decoding/format.js";
 import { DcsExplorerError } from "../DcsExplorerError.js";
 import { InstructionCode, toAddress, toSigned } from "../tracks/instructions.js";
 import type { Instruction } from "../tracks/instructions.js";
@@ -11,6 +12,7 @@ const MAX_STEPS = 100_000;
 
 /** What the sound board needs from the ROM. */
 export interface SoundSource {
+  readonly format: SoundFormat;
   /** The channel and the instructions of a track, or undefined if it doesn't play by itself. */
   findTrack(number: number): { channel: number; instructions: readonly Instruction[] } | undefined;
   readFrameCount(address: number): number;
@@ -44,13 +46,15 @@ const levelChanges: Partial<Record<number, LevelChange>> = {
 
 /** Runs tracks frame by frame like the program in the sound board, and plays their sounds. */
 export class SoundBoard {
-  private readonly mixer = new Mixer();
+  private readonly mixer: Mixer;
   private readonly tracks: (RunningTrack | undefined)[] = Array.from({ length: CHANNEL_COUNT });
   private queue: number[] = [];
   private frame = 0;
   private stepsLeft = 0;
 
-  constructor(private readonly source: SoundSource) {}
+  constructor(private readonly source: SoundSource) {
+    this.mixer = new Mixer(source.format);
+  }
 
   /** Starts a track in the next frame. */
   public start(number: number): void {

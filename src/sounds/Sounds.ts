@@ -71,13 +71,24 @@ export class Sounds implements Iterable<DcsSound | null> {
     return this.addresses.length;
   }
 
+  /**
+   * False for the games from 1993: Indiana Jones, Judge Dredd and Star Trek: The Next Generation.
+   * `encode()` and `edit()` don't work for them yet.
+   */
+  public get canEncode(): boolean {
+    return this.ctx.catalog.format === "1994";
+  }
+
   /** Decodes the sound at the index. Null if there is none, or if it is damaged. */
   public get(index: number, options: SoundOptions = {}): DcsSound | null {
     const address = this.addresses[index];
     if (address === undefined) return null;
     const { file, offset } = this.ctx.locate(address);
+    const { format } = this.ctx.catalog;
     const level = options.level ?? this.useOf(address).level;
-    const samples = undefinedIfDamaged(() => decodeSound(this.ctx.data[file], offset, level));
+    const samples = undefinedIfDamaged(() =>
+      decodeSound(this.ctx.data[file], offset, level, format),
+    );
     return samples ? new DcsSound({ samples, address, level }) : null;
   }
 
@@ -88,7 +99,7 @@ export class Sounds implements Iterable<DcsSound | null> {
     const { file, offset } = this.ctx.locate(address);
     const bytes = this.ctx.data[file];
     const frameCount = readFrameCount(bytes, offset);
-    const size = undefinedIfDamaged(() => measureSound(bytes, offset));
+    const size = undefinedIfDamaged(() => measureSound(bytes, offset, this.ctx.catalog.format));
     return {
       address,
       file,
@@ -112,6 +123,7 @@ export class Sounds implements Iterable<DcsSound | null> {
    * or options can't be used, or if there isn't room.
    */
   public encode(index: number, samples: Int16Array, options: EncodeOptions = {}): EncodedSound {
+    this.checkFormat();
     return this.editor.encode(this.placeOf(index), samples, options);
   }
 
@@ -120,6 +132,7 @@ export class Sounds implements Iterable<DcsSound | null> {
    * and the checksums stay right. Throws, and changes nothing, if the sound doesn't fit.
    */
   public edit(index: number, sound: EncodedSound): void {
+    this.checkFormat();
     this.editor.edit(this.placeOf(index), sound);
     this.update();
   }
@@ -138,6 +151,14 @@ export class Sounds implements Iterable<DcsSound | null> {
 
   public *[Symbol.iterator](): Iterator<DcsSound | null> {
     for (let index = 0; index < this.count; index++) yield this.get(index);
+  }
+
+  private checkFormat(): void {
+    if (this.canEncode) return;
+    throw new DcsExplorerError(
+      "unsupported-format",
+      "The game has the sound format from 1993, and sounds in it can't be replaced yet.",
+    );
   }
 
   private placeOf(index: number) {

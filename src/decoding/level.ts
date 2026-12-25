@@ -1,5 +1,11 @@
+import type { SoundFormat } from "./format.js";
+
 /** The level of a sound whose track doesn't set one. */
 export const DEFAULT_LEVEL = 100;
+
+/** What the highest level multiplies by. The first two games had a little more. */
+const HIGHEST_MULTIPLIER = 0xff << 7;
+const HIGHEST_MULTIPLIER_EARLY = 0x7fff;
 
 const FULL_VOLUME = 0x7ffe;
 
@@ -11,8 +17,8 @@ export interface FrameGain {
 }
 
 /** Calculates the gain for a level from -128 to 127, at full volume and with one sound playing. */
-export function frameGain(level: number): FrameGain {
-  const { multipliers, shift } = mixGains([multiplierForLevel(level)]);
+export function frameGain(level: number, format: SoundFormat): FrameGain {
+  const { multipliers, shift } = mixGains([multiplierForLevel(level, format)]);
   return { multiplier: multipliers[0], shift };
 }
 
@@ -27,9 +33,9 @@ export function mixGains(levelMultipliers: readonly number[]) {
 }
 
 /** Every step down multiplies by the same factor. The factor is squared for each bit. */
-export function multiplierForLevel(level: number): number {
+export function multiplierForLevel(level: number, format: SoundFormat): number {
   const position = level + 128;
-  let multiplier = 0xff << 7;
+  let multiplier = format === "1993-early" ? HIGHEST_MULTIPLIER_EARLY : HIGHEST_MULTIPLIER;
   let factor = 0x7c94;
   for (let bit = 1; bit <= 128; bit <<= 1) {
     if ((position & bit) === 0) multiplier = (multiplier * factor) >> 15;

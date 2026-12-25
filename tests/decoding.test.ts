@@ -30,7 +30,10 @@ describe("decoding", () => {
   });
 
   test("makes a higher level louder", () => {
-    const loudness = (level: number) => frameGain(level).multiplier / 2 ** frameGain(level).shift;
+    const loudness = (level: number) => {
+      const { multiplier, shift } = frameGain(level, "1994");
+      return multiplier / 2 ** shift;
+    };
     expect(loudness(127)).toBeGreaterThan(loudness(100));
     expect(loudness(100)).toBeGreaterThan(loudness(-128));
   });

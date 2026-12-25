@@ -65,7 +65,7 @@ export function encodeSound(request: EncodingRequest): EncodingResult | undefine
   for (let round = 0; ; round++) {
     const bytes = fitSound(input, { level, maxSize, settings, highCut });
     if (!bytes) return undefined;
-    const samples = decodeSound(bytes, 0, level);
+    const samples = decodeSound(bytes, 0, level, "1994");
     if (round === MAX_OVERFLOW_ROUNDS || !lowerOverflows(input, samples)) {
       return { bytes, samples, highCut };
     }

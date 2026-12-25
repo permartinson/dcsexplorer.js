@@ -10,9 +10,8 @@ describe("identify", () => {
   test("finds a complete game in any order", () => {
     const { games: found, others } = DCSExplorer.identify([somethingElse, second, first]);
     expect(found).toHaveLength(1);
-    const [{ game, isSupported, files, missingChips }] = found;
+    const [{ game, files, missingChips }] = found;
     expect(game.name).toBe("Made Up Game");
-    expect(isSupported).toBe(true);
     expect(files.map(({ chip, inputIndex }) => [chip, inputIndex])).toEqual([
       [2, 2],
       [3, 1],

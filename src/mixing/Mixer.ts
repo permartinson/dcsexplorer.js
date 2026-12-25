@@ -1,6 +1,7 @@
+import { createTransform } from "../decoding/decodeSound.js";
 import type { SoundReader } from "../decoding/decodeSound.js";
-import { FRAME_BUFFER_SIZE, InverseTransform } from "../decoding/InverseTransform.js";
-import { saturate, wrap } from "../decoding/fixedPoint.js";
+import type { SoundFormat } from "../decoding/format.js";
+import { FRAME_BUFFER_SIZE } from "../decoding/InverseTransform.js";
 import { mixGains, multiplierForLevel } from "../decoding/level.js";
 
 export const CHANNEL_COUNT = 8;
@@ -64,8 +65,13 @@ export class Mixer {
   );
   /** The channel of the track that last played something on each channel. */
   private readonly sources: (number | undefined)[] = Array.from({ length: CHANNEL_COUNT });
-  private multipliers = Array.from({ length: CHANNEL_COUNT }, () => multiplierForLevel(0));
-  private readonly transform = new InverseTransform();
+  private multipliers: readonly number[];
+  private readonly transform;
+
+  constructor(private readonly format: SoundFormat) {
+    this.multipliers = Array<number>(CHANNEL_COUNT).fill(multiplierForLevel(0, format));
+    this.transform = createTransform(format);
+  }
 
   /** The sounds that are playing. */
   public get playing(): SoundState[] {
@@ -136,9 +142,7 @@ export class Mixer {
     );
     const mix = new Int16Array(FRAME_BUFFER_SIZE);
     playing.forEach(({ sound, channel }, i) => {
-      const frame = sound.reader.nextFrame(multipliers[i]);
-      mix[0] = saturate(mix[0] + frame[0]);
-      for (let j = 1; j < FRAME_BUFFER_SIZE; j++) mix[j] = wrap(mix[j] + frame[j]);
+      sound.reader.addFrame(mix, multipliers[i]);
       this.advance(sound, channel);
     });
     this.updateLevels();
@@ -168,7 +172,7 @@ export class Mixer {
         if (fade.framesLeft > 0) fade.framesLeft--;
         sum += fade.level;
       }
-      return multiplierForLevel(Math.floor(limit(sum) / LEVEL_STEPS));
+      return multiplierForLevel(Math.floor(limit(sum) / LEVEL_STEPS), this.format);
     });
   }
 }

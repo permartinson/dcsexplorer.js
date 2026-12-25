@@ -75,12 +75,6 @@ function findFirst(candidates: readonly Candidate[]) {
       "The files have sound ROMs from more than one game or version. Load one at a time.",
     );
   }
-  if (found[0].catalog.isFrom1993) {
-    throw new DcsExplorerError(
-      "unsupported-format",
-      "Indiana Jones, Judge Dredd and Star Trek: The Next Generation have an older sound format that isn't supported.",
-    );
-  }
   return found[0];
 }
 

@@ -1,6 +1,11 @@
-// How the 1994 format divides a frame into frequency bands. Used for decoding and encoding.
+import { wrap } from "./fixedPoint.js";
+
+// How a frame is divided into frequency bands, in the 1994 format if nothing else is said. Used for
+// decoding and encoding.
 export const BAND_COUNT = 16;
 export const END_OF_BANDS = 0x7f;
+/** In a header byte: the band only has every other frequency. */
+export const HALF_DENSITY = 0x40;
 export const samplesPerBand = [7, 8, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 32];
 
 const scaleMantissas = [0x8000, 0x9838, 0xb505, 0xd745];
@@ -36,4 +41,10 @@ export const scaleChangeSubtype3 = [0, 0, 0, 0, 1, 2, 3, 4, 4, 4, 4, 4, 4, 4, 4,
 /** What the samples of a band are multiplied by. Four steps in the code double it. */
 export function scaleFactor(scaleCode: number): number {
   return scaleMantissas[scaleCode & 3] >> (15 - ((scaleCode >> 2) & 15));
+}
+
+/** A sample from a band as it is added to the mix. The factor is from `scaleFactor()`. */
+export function scaleSample(sample: number, factor: number, multiplier: number): number {
+  const scaled = wrap(sample * factor);
+  return wrap(Math.floor(((scaled & 0xffff) + scaled * multiplier) / 65536));
 }

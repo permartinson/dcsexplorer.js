@@ -166,6 +166,7 @@ export class Tracks implements Iterable<Track> {
     const instructions = toInstructions(steps, {
       soundAddresses: this.soundAddresses,
       channelCount: CHANNEL_COUNT,
+      format: this.ctx.catalog.format,
       hasTrack: (other) => this.programs.has(other),
     });
     return { ...program, instructions };

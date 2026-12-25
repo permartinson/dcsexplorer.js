@@ -1,4 +1,5 @@
 /** A small made-up game, so that most tests also run without ROM files. */
+import type { SoundFormat } from "../../src/decoding/format.js";
 import { calculateChecksum } from "../../src/rom/RomFile.js";
 
 const FILE_SIZE = 0x80000;
@@ -6,6 +7,8 @@ const CATALOG = 0x4000;
 const TRACK_LIST = 0x5000;
 const TRACKS = 0x5800;
 const SECOND_FILE = 0x100000;
+const CODE_1993 = [0x38, 0, 0x26, 0xff, 0x3c, 0x10, 0x05, 0xff, 0x0c, 0, 0xc0, 0xff];
+const EARLY_CODE = [0x47, 0xff, 0xf2, 0xff, 0x47, 0xc9, 0x46, 0xff];
 const NO_TRACK = [0xff, 0xff, 0xff];
 
 /** Two sounds in the second file, 100 and 50 frames long. They are silent, so they take 18 bytes. */
@@ -25,11 +28,12 @@ export const OTHER_SOUND = SECOND_FILE + 0x1000;
 
 /**
  * `tracks` has the bytes of each track, starting with its type and channel. `otherSound` has the
- * bytes of the sound at `OTHER_SOUND`.
+ * bytes of the sound at `OTHER_SOUND`. The games from 1993 are known by their program code.
  */
 export function makeRom(
   tracks: readonly (readonly number[] | undefined)[],
   otherSound: ArrayLike<number> = [],
+  format: SoundFormat = "1994",
 ): MadeUpRom {
   const second = new Uint8Array(FILE_SIZE);
   second.set(new TextEncoder().encode("U3 01/01/95"));
@@ -39,6 +43,8 @@ export function makeRom(
 
   const first = new Uint8Array(FILE_SIZE);
   first.set(new TextEncoder().encode("Made Up Game"), 4);
+  if (format !== "1994") first.set(CODE_1993, 0x14c8);
+  if (format === "1993-early") first.set(EARLY_CODE, 0x2900);
   const sum = calculateChecksum(second);
   first.set([0, 0x80, 0, 0, 0, 0, 0, 0x80, 1, 0, sum >> 8, sum & 0xff], CATALOG);
   first.set([...pointer(TRACK_LIST), 0, 0, 0, 0, tracks.length], CATALOG + 0x40);

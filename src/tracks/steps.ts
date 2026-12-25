@@ -1,10 +1,12 @@
 import { DcsExplorerError } from "../DcsExplorerError.js";
+import type { SoundFormat } from "../decoding/format.js";
 import { InstructionCode, operandSizes, toSigned } from "./instructions.js";
 import type { Instruction } from "./instructions.js";
 
 const MAX_FRAME = Number.MAX_SAFE_INTEGER;
 const MAX_WAIT = 0xfffe;
 const MAX_FADE = 0xffff;
+const MAX_REPEAT_TIME = 0xffff;
 const MAX_BYTE = 0xff;
 
 interface At {
@@ -53,6 +55,12 @@ export interface StartDeferredStep extends At {
 export interface SignalStep extends At {
   type: "signal";
   value: number;
+  /**
+   * Only in Indiana Jones and Judge Dredd, which always have it: how many frames it takes until the
+   * signal is sent again, over and over. 0: it is sent once. The value 0 sends nothing, and stops
+   * the signal that repeats.
+   */
+  every?: number;
 }
 
 /** What comes after is played `passes` times, until `loop-end`. 0: until another track starts. */
@@ -112,6 +120,7 @@ const levelTypes: ReadonlyMap<number, LevelType> = new Map(
 export interface KnownParts {
   readonly soundAddresses: readonly number[];
   readonly channelCount: number;
+  readonly format: SoundFormat;
   hasTrack(number: number): boolean;
 }
 
@@ -158,7 +167,11 @@ function describe(
     case InstructionCode.startDeferred:
       return { type: "start-deferred", channel: first };
     case InstructionCode.signal:
-      return { type: "signal", value: first };
+      return {
+        type: "signal",
+        value: first,
+        ...(operands.length > 1 && { every: (second << 8) | operands[2] }),
+      };
     case InstructionCode.loopStart:
       return { type: "loop-start", passes: first };
     case InstructionCode.loopEnd:
@@ -237,7 +250,7 @@ function toBytes(step: TrackStep, known: KnownParts): number[] {
       if (!known.hasTrack(step.track)) throw invalid("There is no track with that number.");
       return [InstructionCode.startTrack, ...pair(step.track)];
     case "signal":
-      return [InstructionCode.signal, check(step.value, 0, MAX_BYTE, "value")];
+      return signalBytes(step, known.format);
     case "loop-start":
       return [InstructionCode.loopStart, check(step.passes, 0, MAX_BYTE, "passes")];
     case "set-level":
@@ -245,7 +258,7 @@ function toBytes(step: TrackStep, known: KnownParts): number[] {
     case "lower-level":
       return levelBytes(step, channelOf(step));
     case "other":
-      return otherBytes(step);
+      return otherBytes(step, known.format);
     default: {
       const code = plainCodes[(step as TrackStep).type];
       if (code === undefined) throw invalid("There is a step of a type that doesn't exist.");
@@ -265,9 +278,18 @@ function levelBytes({ type, level, fade }: LevelStep, channel: number): number[]
   ];
 }
 
-function otherBytes({ code, operands }: OtherStep): number[] {
+function signalBytes({ value, every }: SignalStep, format: SoundFormat): number[] {
+  const bytes = [InstructionCode.signal, check(value, 0, MAX_BYTE, "value")];
+  if (format === "1993-early") {
+    return [...bytes, ...pair(check(every ?? 0, 0, MAX_REPEAT_TIME, "every"))];
+  }
+  if (every !== undefined) throw invalid("The game can't repeat signals.");
+  return bytes;
+}
+
+function otherBytes({ code, operands }: OtherStep, format: SoundFormat): number[] {
   const isKnown = Object.values(InstructionCode).some((known) => known === code);
-  if (isKnown || operands.length !== operandSizes[code]) {
+  if (isKnown || operands.length !== operandSizes[format][code]) {
     throw invalid("There is a step with a code that can't be used.");
   }
   return [code, ...operands.map((operand) => check(operand, 0, MAX_BYTE, "operands"))];
