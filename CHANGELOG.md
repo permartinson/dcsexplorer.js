@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-25
+
 ### Added
 - `rom.tracks.steps()` gives what a track does as a list of steps with times, and `rom.tracks.edit()` puts a changed list back. Change when sounds start, which sounds are played and how many times, levels, loops and everything else in a track.
 - `rom.tracks.get()` and `rom.tracks.mix()` can take steps, to see and hear a changed track before the ROM changes.
@@ -48,7 +50,8 @@ The first version. It reads the sound ROMs, but can't change them yet.
 - `rom.sounds`: every sound that the game plays, decoded to samples or to a WAV file with loop points, and where it is in the ROM.
 - `rom.tracks`: which sounds each track plays and when, its intro and loop, and the same as text.
 
-[Unreleased]: https://github.com/permartinson/dcsexplorer.js/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/permartinson/dcsexplorer.js/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/permartinson/dcsexplorer.js/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/permartinson/dcsexplorer.js/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/permartinson/dcsexplorer.js/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/permartinson/dcsexplorer.js/compare/v0.1.1...v0.2.0
