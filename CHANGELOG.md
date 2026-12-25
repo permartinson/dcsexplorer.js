@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-25
+
 ### Added
 
 - Sounds can be replaced in the games from 1993 too: Star Trek: The Next Generation, Indiana Jones and Judge Dredd. `rom.sounds.encode()` and `rom.sounds.edit()` work as for the other games, with the same options. A new sound needs 10 to 30 percent more bytes for the same quality.
@@ -74,7 +76,8 @@ The first version. It reads the sound ROMs, but can't change them yet.
 - `rom.sounds`: every sound that the game plays, decoded to samples or to a WAV file with loop points, and where it is in the ROM.
 - `rom.tracks`: which sounds each track plays and when, its intro and loop, and the same as text.
 
-[Unreleased]: https://github.com/permartinson/dcsexplorer.js/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/permartinson/dcsexplorer.js/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/permartinson/dcsexplorer.js/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/permartinson/dcsexplorer.js/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/permartinson/dcsexplorer.js/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/permartinson/dcsexplorer.js/compare/v0.3.0...v0.4.0
