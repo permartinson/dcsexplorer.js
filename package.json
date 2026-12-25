@@ -1,0 +1,49 @@
+{
+  "name": "dcsexplorer",
+  "version": "0.0.0",
+  "description": "DCSExplorer.js is a JavaScript library that reads the sound ROM files of pinball games with DCS sound. An independent TypeScript port of the decoder in DCSExplorer by Michael J Roberts",
+  "author": "Per Martinson, original code by Michael J Roberts",
+  "license": "BSD-3-Clause",
+  "type": "module",
+  "main": "dist/DCSExplorer.js",
+  "types": "dist/DCSExplorer.d.ts",
+  "files": [
+    "dist",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "npm run clean && tsc",
+    "clean": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\"",
+    "prepack": "npm run build",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write .",
+    "test": "vitest run",
+    "test:update": "vitest run --update",
+    "test:coverage": "vitest run --coverage --coverage.include=src --coverage.reporter=text --coverage.reporter=html",
+    "check": "npm run typecheck && npm run lint && npm test && npm run build",
+    "hooks:on": "chmod +x .githooks/pre-push && git config core.hooksPath .githooks",
+    "hooks:off": "git config --unset core.hooksPath"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/permartinson/dcsexplorer.js.git"
+  },
+  "bugs": {
+    "url": "https://github.com/permartinson/dcsexplorer.js/issues"
+  },
+  "homepage": "https://github.com/permartinson/dcsexplorer.js#readme",
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^24.19.4",
+    "@vitest/coverage-v8": "^5.1.2",
+    "eslint": "^10.15.0",
+    "eslint-config-prettier": "^10.2.0",
+    "prettier": "^3.10.3",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^5.1.2"
+  }
+}
