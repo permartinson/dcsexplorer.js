@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-25
+
 ### Added
 - `DCSExplorer.identify()` tells which games some files belong to, which sound ROMs are missing, and which files it doesn't know, without reading the sounds. It is for programs where the files can come one at a time.
 
@@ -25,6 +27,7 @@ The first version. It reads the sound ROMs, but can't change them yet.
 - `rom.sounds`: every sound that the game plays, decoded to samples or to a WAV file with loop points, and where it is in the ROM.
 - `rom.tracks`: which sounds each track plays and when, its intro and loop, and the same as text.
 
-[Unreleased]: https://github.com/permartinson/dcsexplorer.js/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/permartinson/dcsexplorer.js/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/permartinson/dcsexplorer.js/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/permartinson/dcsexplorer.js/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/permartinson/dcsexplorer.js/releases/tag/v0.1.0
