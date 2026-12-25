@@ -29,7 +29,7 @@ export interface TrackData {
 
 /**
  * What the sound board does when the game asks for a number: a small program that plays sounds
- * after each other or at the same time. The library reads it, but doesn't mix the sounds.
+ * after each other or at the same time. `rom.tracks.mix()` plays it.
  */
 export class Track implements TrackData {
   /** The number that the game sends to the sound board. */

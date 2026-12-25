@@ -37,7 +37,7 @@ export class DcsSound {
   /** A complete WAV file: mono, 16 bits, 31,250 samples per second. */
   public toWav({ loop = false }: WavOptions = {}): Uint8Array {
     const { samples, sampleRate } = this;
-    const loopLength = loop ? samples.length - SAMPLES_PER_FRAME : undefined;
-    return writeWav({ samples, sampleRate, loopLength });
+    const range = loop ? { start: 0, end: samples.length - SAMPLES_PER_FRAME } : undefined;
+    return writeWav({ samples, sampleRate, loop: range });
   }
 }

@@ -12,15 +12,22 @@ export interface FrameGain {
 
 /** Calculates the gain for a level from -128 to 127, at full volume and with one sound playing. */
 export function frameGain(level: number): FrameGain {
-  const levelMultiplier = multiplierForLevel(level);
-  const loudness = Math.floor((levelMultiplier * FULL_VOLUME) / 4);
-  const shift = Math.max(0, Math.min(8, Math.clz32(loudness) - 4));
-  const multiplier = Math.floor((levelMultiplier * FULL_VOLUME * 2 * 2 ** shift) / 65536) & 0xffff;
-  return { multiplier, shift };
+  const { multipliers, shift } = mixGains([multiplierForLevel(level)]);
+  return { multiplier: multipliers[0], shift };
+}
+
+/** The gains of sounds that play at the same time. They share the shift, so that the sum fits. */
+export function mixGains(levelMultipliers: readonly number[]) {
+  const sum = levelMultipliers.reduce((total, value) => total + value * FULL_VOLUME, 0);
+  const shift = Math.max(0, Math.min(8, Math.clz32(Math.floor(sum / 4)) - 4));
+  const multipliers = levelMultipliers.map(
+    (value) => Math.floor((value * FULL_VOLUME * 2 * 2 ** shift) / 65536) & 0xffff,
+  );
+  return { multipliers, shift };
 }
 
 /** Every step down multiplies by the same factor. The factor is squared for each bit. */
-function multiplierForLevel(level: number): number {
+export function multiplierForLevel(level: number): number {
   const position = level + 128;
   let multiplier = 0xff << 7;
   let factor = 0x7c94;

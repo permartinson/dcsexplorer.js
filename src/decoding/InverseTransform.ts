@@ -2,7 +2,7 @@ import { addAndRound, product, round, saturate, subtractAndRound, wrap } from ".
 
 export const SAMPLES_PER_FRAME = 240;
 const FRAME_SIZE = 256;
-const OVERLAP = FRAME_SIZE - SAMPLES_PER_FRAME;
+export const OVERLAP = FRAME_SIZE - SAMPLES_PER_FRAME;
 
 /** The buffer has two extra elements, which the first step of the transform uses. */
 export const FRAME_BUFFER_SIZE = FRAME_SIZE + 2;

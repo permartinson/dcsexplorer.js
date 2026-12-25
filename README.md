@@ -1,6 +1,6 @@
 # DCSExplorer.js
 
-DCSExplorer.js is a JavaScript library that reads the sound ROM files of Williams and Bally pinball games with the DCS sound system. It lists the sounds, decodes them to WAV files, and shows which sounds each track plays and when.
+DCSExplorer.js is a JavaScript library that reads the sound ROM files of Williams and Bally pinball games with the DCS sound system. It lists the sounds, decodes them to WAV files, mixes whole tracks, and shows which sounds each track plays and when.
 
 It is an independent TypeScript port of the decoder in [DCSExplorer](https://github.com/mjrgh/DCSExplorer), a Windows program by Michael J Roberts, who also worked out and documented the format. It isn't the original project, and has only a part of what that can do. Please report problems with this library [here](https://github.com/permartinson/dcsexplorer.js/issues), not there.
 
@@ -35,7 +35,7 @@ The library runs in browsers and in Node.js. It has no dependencies.
 
 ```javascript
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
-import { DCSExplorer, formatAddress } from "dcsexplorer";
+import { DCSExplorer, formatAddress, formatTrackNumber } from "dcsexplorer";
 
 const files = readdirSync("wcs").map((name) => new Uint8Array(readFileSync(`wcs/${name}`)));
 const rom = DCSExplorer.load(files);
@@ -45,6 +45,12 @@ for (let i = 0; i < rom.sounds.count; i++) {
   const { address, isLooped } = rom.sounds.info(i);
   const sound = rom.sounds.get(i);
   if (sound) writeFileSync(`${formatAddress(address)}.wav`, sound.toWav({ loop: isLooped }));
+}
+
+// Every track as a WAV file, with its sounds mixed together
+for (const number of rom.tracks.numbers) {
+  const track = rom.tracks.mix(number);
+  if (track) writeFileSync(`track-${formatTrackNumber(number)}.wav`, track.toWav());
 }
 
 // What every track plays
@@ -94,11 +100,18 @@ The ROM has no list of sounds and no names for them. These are the sounds that t
 
 ### `rom.tracks`
 
-The game asks the sound board for a track by its number. A track is a small program that plays sounds after each other or at the same time, on different channels. Music often has an intro and then a part that repeats. The library shows what a track does, but doesn't mix its sounds together.
+The game asks the sound board for a track by its number. A track is a small program that plays sounds after each other or at the same time, on different channels. Music often has an intro and then a part that repeats.
 
 - `rom.tracks.count` and `rom.tracks.numbers`: how many tracks there are, and their numbers. Most games skip many numbers.
 - `rom.tracks.get(number)`: the `Track` with the number, or `null`. `rom.tracks` can also be used in a `for...of` loop.
+- `rom.tracks.mix(number)`: plays the whole track and returns a `MixedTrack`, or `null` if there is no such track, if it plays nothing or if a sound is damaged. All its sounds, and the tracks that it starts, are mixed together with the levels and fades that the track has, exactly as in the sound board. A part that repeats is played once.
 - `rom.tracks.toText()`: all tracks as text.
+
+### `MixedTrack`
+
+- `track.number`, `track.samples` (an `Int16Array` with one channel), `track.sampleRate` (31250) and `track.duration` in seconds.
+- `track.loop`: `start` and `end` of the samples that repeat, or `undefined`. Playing from `start` again after the sample before `end` gives no click. After the end the samples fade out, in at most two frames.
+- `track.toWav()`: a complete WAV file as a `Uint8Array`: mono, 16 bits, with loop points if the track repeats.
 
 ### `Track`
 
@@ -145,7 +158,7 @@ A sound ROM with the wrong checksum is loaded anyway, if its label shows where i
 
 ROM files are never part of the repository. To run all tests, put the sound ROMs in `roms/`, with one folder per game, or set `DCSEXPLORER_ROMS` to another folder with the same layout. Without them those tests are skipped, and the rest use a small made-up game.
 
-- `tests/reference/` has a fingerprint of every sound in the tested games, made with the original DCSExplorer. The library must give the same samples.
+- `tests/reference/` has a fingerprint of every sound in the tested games, made with the original DCSExplorer. The library must give the same samples. The files that end in `.tracks.txt` have the mixed tracks.
 - `tests/snapshots/` shows what the library finds in each game, so that a change is always noticed.
 
 ## License

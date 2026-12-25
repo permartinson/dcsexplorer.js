@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- `rom.tracks.mix()` plays a whole track, with all its sounds and the tracks that it starts mixed together, with levels and fades. The result can be saved as a WAV file, with loop points if the track repeats. All 4,609 tracks in the eight tested sets of sound ROMs give the same samples as the original DCSExplorer.
+
 ## [0.2.0] - 2026-12-25
 
 ### Added

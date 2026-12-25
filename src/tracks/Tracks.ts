@@ -2,6 +2,8 @@ import { DcsExplorerError } from "../DcsExplorerError.js";
 import type { RomContext } from "../rom/RomContext.js";
 import { InstructionCode, readInstructions, toAddress } from "./instructions.js";
 import type { Instruction } from "./instructions.js";
+import { mixTrack } from "../mixing/mixTrack.js";
+import type { MixedTrack } from "../mixing/MixedTrack.js";
 import { playTrack } from "./playTrack.js";
 import { Track } from "./Track.js";
 
@@ -25,10 +27,11 @@ interface KnownSound {
 /** The tracks of the game, by the numbers that the game asks for them with. */
 export class Tracks implements Iterable<Track> {
   private readonly tracks: ReadonlyMap<number, Track>;
+  private readonly programs: ReadonlyMap<number, TrackProgram>;
   /** @internal The address of every sound that a track plays, in order. */
   public readonly soundAddresses: readonly number[];
 
-  constructor(ctx: RomContext) {
+  constructor(private readonly ctx: RomContext) {
     const programs = readPrograms(ctx);
     const addresses = programs.flatMap(({ instructions }) =>
       instructions.filter(({ code }) => code === InstructionCode.play).map(soundAddress),
@@ -40,6 +43,7 @@ export class Tracks implements Iterable<Track> {
         { index, frameCount: ctx.read(address, FRAME_COUNT_SIZE) },
       ]),
     );
+    this.programs = new Map(programs.map((program) => [program.number, program]));
     this.tracks = new Map(
       programs.map((program) => [program.number, followTrack(program, sounds)]),
     );
@@ -58,6 +62,18 @@ export class Tracks implements Iterable<Track> {
   /** The track with the number, or null if there is none. */
   public get(number: number): Track | null {
     return this.tracks.get(number) ?? null;
+  }
+
+  /**
+   * Plays the track with the number, with all its sounds and the tracks that it starts mixed
+   * together, as the sound board does. A part that repeats is played once. Null if there is no
+   * such track, if it plays nothing, or if a sound is damaged.
+   */
+  public mix(number: number): MixedTrack | null {
+    return mixTrack(number, this.ctx, (wanted) => {
+      const program = this.programs.get(wanted);
+      return program?.instructions.length ? program : undefined;
+    });
   }
 
   /** All tracks as lists of sounds with their times, for people to read. */
