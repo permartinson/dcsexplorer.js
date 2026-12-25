@@ -1,0 +1,40 @@
+import { DcsExplorerError } from "../DcsExplorerError.js";
+import { chooseFiles } from "./chooseFiles.js";
+import { readGameInfo } from "./gameInfo.js";
+import type { GameInfo } from "./gameInfo.js";
+import type { RomFile } from "./RomFile.js";
+
+/** The sound ROMs of one loaded game. Several games can be open at the same time. */
+export class Rom {
+  /** The files that belong to the game, starting with U2 or S2. */
+  public readonly files: readonly RomFile[];
+  /** What the first file says about the game. */
+  public readonly game: GameInfo;
+
+  private constructor(input: readonly Uint8Array[]) {
+    const { files, data } = chooseFiles(input);
+    this.files = files;
+    this.game = readGameInfo(data[0]);
+  }
+
+  /**
+   * Reads the sound ROMs of a game, in any order. Other files are ignored. Copies the data, and
+   * throws a DcsExplorerError if a file is missing or can't be read.
+   */
+  public static load(files: readonly Uint8Array[]): Rom {
+    const isBytes = (file: unknown) => ArrayBuffer.isView(file) && "BYTES_PER_ELEMENT" in file;
+    if (
+      !Array.isArray(files) ||
+      !files.every((file) => isBytes(file) && file.BYTES_PER_ELEMENT === 1)
+    ) {
+      throw new DcsExplorerError("not-a-dcs-rom", "The files must be in an array of Uint8Arrays.");
+    }
+    // A new array is always a copy, but slice() isn't: a Node.js Buffer shares its bytes with it.
+    return new Rom(files.map((file) => new Uint8Array(file)));
+  }
+
+  /** The size of all files in bytes. */
+  public get size(): number {
+    return this.files.reduce((sum, { size }) => sum + size, 0);
+  }
+}

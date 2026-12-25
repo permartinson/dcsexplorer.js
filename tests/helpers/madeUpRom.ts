@@ -1,0 +1,72 @@
+/** A small made-up game, so that most tests also run without ROM files. */
+import { calculateChecksum } from "../../src/rom/RomFile.js";
+
+const FILE_SIZE = 0x80000;
+const CATALOG = 0x4000;
+const TRACK_LIST = 0x5000;
+const TRACKS = 0x5800;
+const SECOND_FILE = 0x100000;
+const NO_TRACK = [0xff, 0xff, 0xff];
+
+/** Two sounds in the second file, 100 and 50 frames long. They are silent, so they take 18 bytes. */
+export const LONG_SOUND = SECOND_FILE + 0x10;
+export const SHORT_SOUND = SECOND_FILE + 0x30;
+
+const pointer = (address: number) => [address >> 16, (address >> 8) & 0xff, address & 0xff];
+const silentSound = (frameCount: number) => [0, frameCount, ...Array<number>(16).fill(0x7f)];
+
+export interface MadeUpRom {
+  readonly first: Uint8Array;
+  readonly second: Uint8Array;
+}
+
+/** `tracks` has the bytes of each track, starting with its type and channel. */
+export function makeRom(tracks: readonly (readonly number[] | undefined)[]): MadeUpRom {
+  const second = new Uint8Array(FILE_SIZE);
+  second.set(new TextEncoder().encode("U3 01/01/95"));
+  second.set(silentSound(100), LONG_SOUND - SECOND_FILE);
+  second.set(silentSound(50), SHORT_SOUND - SECOND_FILE);
+
+  const first = new Uint8Array(FILE_SIZE);
+  first.set(new TextEncoder().encode("Made Up Game"), 4);
+  const sum = calculateChecksum(second);
+  first.set([0, 0x80, 0, 0, 0, 0, 0, 0x80, 1, 0, sum >> 8, sum & 0xff], CATALOG);
+  first.set([...pointer(TRACK_LIST), 0, 0, 0, 0, tracks.length], CATALOG + 0x40);
+  let position = TRACKS;
+  tracks.forEach((track, number) => {
+    first.set(track ? pointer(position) : NO_TRACK, TRACK_LIST + number * 3);
+    first.set(track ?? [], position);
+    position += track?.length ?? 0;
+  });
+  return { first: balance(first), second };
+}
+
+/** Makes the checksum 0, as in the first file of a real game. */
+export function balance(first: Uint8Array): Uint8Array {
+  first.fill(0, FILE_SIZE - 2);
+  const sum = calculateChecksum(first);
+  first.set([-(sum >> 8) & 0xff, -(sum & 0xff) & 0xff], FILE_SIZE - 2);
+  return first;
+}
+
+const FOREVER = 0xffff;
+const wait = (frames: number) => [frames >> 8, frames & 0xff];
+
+/** The bytes of a track on channel 0. */
+export const program = (...instructions: number[][]) => [1, 0, ...instructions.flat()];
+
+export const play = (address: number, { after = 0, repeats = 1, channel = 0 } = {}) => [
+  ...wait(after),
+  1,
+  channel,
+  ...pointer(address),
+  repeats,
+];
+export const setLevel = (level: number) => [0, 0, 7, 0, level];
+export const lowerLevel = (by: number) => [0, 0, 9, 0, by];
+export const startTrack = (track: number, { after = 0 } = {}) => [...wait(after), 3, 0, track];
+export const startDeferred = ({ after = 0 } = {}) => [...wait(after), 5, 0];
+export const loop = (passes: number) => [0, 0, 0x0e, passes];
+export const endLoop = ({ after = 0 } = {}) => [...wait(after), 0x0f];
+export const end = ({ after = 0 } = {}) => [...wait(after), 0];
+export const waitForever = () => [...wait(FOREVER), 0];
