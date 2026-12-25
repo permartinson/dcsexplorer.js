@@ -17,7 +17,7 @@ DCSExplorer.js is an independent project. It is not affiliated with, endorsed by
 
 The library reads all games with DCS sound. It is tested with World Cup Soccer, The Flintstones, Corvette, Jack\*Bot, Junk Yard, Medieval Madness (1.0 and 0.20), Cactus Canyon and Star Trek: The Next Generation. Others should work, but haven't been tried.
 
-Indiana Jones, Judge Dredd and Star Trek: The Next Generation, from 1993, have older formats. Their sounds can be played and exported and their tracks can be changed, but the sounds can't be replaced yet. Indiana Jones is only tested with its first sound ROM (U2), and Judge Dredd with two of its eight (U5 and U9). What is in them gives the same samples as in the original DCSExplorer.
+Indiana Jones, Judge Dredd and Star Trek: The Next Generation, from 1993, have older formats. Everything works with them too, but a new sound needs 10 to 30 percent more bytes for the same quality. Indiana Jones is only tested with its first sound ROM (U2), and Judge Dredd with two of its eight (U5 and U9). What is in them gives the same samples as in the original DCSExplorer, and replaced sounds were played with the program of Indiana Jones in an emulator.
 
 Games from before that don't have DCS sound.
 
@@ -101,7 +101,6 @@ The ROM has no list of sounds and no names for them. These are the sounds that t
   - `tracks`: the numbers of the tracks that play it.
   - `isLooped`: `true` if a track plays it over and over, with nothing in between.
 
-- `rom.sounds.canEncode`: `false` for the games from 1993, whose sounds can't be replaced yet.
 - `rom.sounds.encode(index, samples, options?)`: makes a new sound for the place of the sound at the index and returns an `EncodedSound`. Nothing in the ROM changes. See [Replacing sounds](#replacing-sounds).
 - `rom.sounds.edit(index, sound)`: replaces the sound with an `EncodedSound`, for all tracks that play it.
 - `rom.sounds.revert(index?)`: puts back the sound that the ROM had when it was loaded, or all of them without an index.
@@ -230,7 +229,6 @@ When something can't be done the library throws a `DcsExplorerError`. It is an `
 | `code` | Meaning |
 |---|---|
 | `not-a-dcs-rom` | None of the files is the first sound ROM (U2 or S2) of a DCS game. |
-| `unsupported-format` | The game is from 1993, so its sounds can't be replaced. See `rom.sounds.canEncode`. |
 | `missing-file` | One or more of the sound ROMs are missing. The message says which. |
 | `several-games` | There are first sound ROMs from more than one game or version. |
 | `damaged` | The tracks can't be read, or there is no sound to replace at the index. |

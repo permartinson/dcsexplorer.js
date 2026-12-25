@@ -2,7 +2,6 @@
  * Why the library couldn't do something:
  *
  * - `not-a-dcs-rom`: none of the files is the first sound ROM (U2 or S2) of a DCS game.
- * - `unsupported-format`: sounds can't be replaced in the games from 1993 yet.
  * - `missing-file`: one of the game's sound ROMs isn't among the files.
  * - `several-games`: the files have the first sound ROM of more than one game or version.
  * - `damaged`: something in the ROM can't be read.
@@ -13,7 +12,6 @@
  */
 export type DcsExplorerErrorCode =
   | "not-a-dcs-rom"
-  | "unsupported-format"
   | "missing-file"
   | "several-games"
   | "damaged"

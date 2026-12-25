@@ -1,11 +1,12 @@
 import { decodeSound } from "../decoding/decodeSound.js";
+import type { SoundFormat } from "../decoding/format.js";
 import { SAMPLES_PER_FRAME } from "../decoding/InverseTransform.js";
 import { FRAME_SECONDS } from "../time.js";
 import { HIGHEST_FREQUENCY, framesFor, removeAbove, toFrequencies } from "./frequencies.js";
 import { findImportance } from "./importance.js";
 import type { ImportanceOptions } from "./importance.js";
-import { chooseBands, packSound } from "./packSound.js";
-import type { BandChoices } from "./packSound.js";
+import { createPackers } from "./createPackers.js";
+import type { PackedSound, Packer } from "./createPackers.js";
 
 /** How the space in the ROM is used. What is left out is chosen automatically. */
 export interface EncodingSettings extends ImportanceOptions {
@@ -18,6 +19,9 @@ export interface EncodingRequest {
   /** The most bytes that the sound can take. */
   readonly maxSize: number;
   readonly settings: EncodingSettings;
+  readonly format: SoundFormat;
+  /** The address of the sound is odd, as for some in Judge Dredd. */
+  readonly startsAtOdd?: boolean;
 }
 
 export interface EncodingResult {
@@ -49,8 +53,17 @@ const usualHighCuts = [
   { below: 80, highCut: 11718 },
 ];
 
-export function automaticHighCut(maxSize: number, sampleCount: number): number {
-  const kilobits = (maxSize * 8) / 1000 / (framesFor(sampleCount) * FRAME_SECONDS);
+/** How much more space the formats need for the same quality, measured with the same sounds. */
+function spaceNeeded({ format, startsAtOdd = false }: EncodingRequest): number {
+  if (format === "1994") return 1;
+  if (startsAtOdd) return 1.1;
+  return format === "1993" ? 1.2 : 1.3;
+}
+
+function automaticHighCut(request: EncodingRequest): number {
+  const { maxSize, samples } = request;
+  const seconds = framesFor(samples.length) * FRAME_SECONDS;
+  const kilobits = (maxSize * 8) / 1000 / seconds / spaceNeeded(request);
   return usualHighCuts.find(({ below }) => kilobits < below)?.highCut ?? HIGHEST_FREQUENCY;
 }
 
@@ -59,49 +72,68 @@ export function automaticHighCut(maxSize: number, sampleCount: number): number {
  * Returns undefined if there isn't room even for the lowest quality.
  */
 export function encodeSound(request: EncodingRequest): EncodingResult | undefined {
-  const { level, maxSize, settings } = request;
-  const highCut = settings.highCut ?? automaticHighCut(maxSize, request.samples.length);
+  const { level, maxSize, settings, format, startsAtOdd = false } = request;
+  const highCut = settings.highCut ?? automaticHighCut(request);
   const input = Float64Array.from(request.samples);
+  let packerIndex: number | undefined;
   for (let round = 0; ; round++) {
-    const bytes = fitSound(input, { level, maxSize, settings, highCut });
-    if (!bytes) return undefined;
-    const samples = decodeSound(bytes, 0, level, "1994");
+    const options = { level, maxSize, settings, highCut, format, startsAtOdd, packerIndex };
+    const fitting = fitSound(input, options);
+    if (!fitting) return undefined;
+    const { bytes } = fitting;
+    packerIndex = fitting.packerIndex;
+    const samples = decodeSound(bytes, 0, level, format);
     if (round === MAX_OVERFLOW_ROUNDS || !lowerOverflows(input, samples)) {
       return { bytes, samples, highCut };
     }
   }
 }
 
-interface FitOptions {
-  readonly level: number;
-  readonly maxSize: number;
-  readonly settings: EncodingSettings;
+interface FitOptions extends Omit<EncodingRequest, "samples"> {
   readonly highCut: number;
+  /** Which of the ways to pack the sound to use, if that is already known. */
+  readonly packerIndex: number | undefined;
 }
 
-/** Tries different costs for a bit until the size is right. */
-function fitSound(samples: Float64Array, options: FitOptions): Uint8Array | undefined {
-  const { level, maxSize, settings, highCut } = options;
-  const frames = toFrequencies(samples, level);
+/** Finds the best way to divide the sound into bands, and the right size. */
+function fitSound(samples: Float64Array, options: FitOptions) {
+  const { level, maxSize, settings, highCut, format, startsAtOdd = false } = options;
+  const frames = toFrequencies(samples, level, format);
   removeAbove(frames, highCut);
   const importance = findImportance(frames, settings);
 
-  let bitCost = FIRST_BIT_COST;
+  const packers = createPackers({ frames, importance, highCut, format, startsAtOdd });
+  const { packerIndex = 0 } = options;
+  const first = findBitCost(packers[packerIndex], maxSize, FIRST_BIT_COST);
+  if (!first || packers.length === 1 || options.packerIndex !== undefined) {
+    return first && { bytes: first.bytes, packerIndex };
+  }
+  const costs = packers.map((packer) => packer(first.bitCost).cost);
+  const best = costs.indexOf(Math.min(...costs));
+  const fitting = best === 0 ? first : findBitCost(packers[best], maxSize, first.bitCost);
+  return { bytes: (fitting ?? first).bytes, packerIndex: fitting ? best : 0 };
+}
+
+interface FittingSound extends PackedSound {
+  readonly bitCost: number;
+}
+
+/** Tries different costs for a bit until the size is right. */
+function findBitCost(packer: Packer, maxSize: number, start: number): FittingSound | undefined {
+  let bitCost = start;
   let tooLow = 0;
   let highEnough = Infinity;
-  let near: BandChoices | undefined;
-  let best: Uint8Array | undefined;
+  let best: FittingSound | undefined;
   for (let trial = 0; trial < MAX_TRIALS; trial++) {
-    const task = { frames, importance, bitCost };
-    near = chooseBands(task, near);
-    const bytes = packSound(task, near);
-    if (bytes.length <= maxSize) {
-      if (!best || bytes.length > best.length) best = bytes;
+    const packed = packer(bitCost);
+    const size = packed.bytes.length;
+    if (size <= maxSize) {
+      if (!best || size > best.bytes.length) best = { ...packed, bitCost };
       highEnough = bitCost;
     } else {
       tooLow = bitCost;
     }
-    const isFull = best !== undefined && best.length > maxSize * FULL_ENOUGH;
+    const isFull = best !== undefined && best.bytes.length > maxSize * FULL_ENOUGH;
     if (isFull || highEnough / tooLow < SMALLEST_CHANGE) break;
     if (tooLow === 0) bitCost = highEnough / BIT_COST_STEP;
     else if (highEnough === Infinity) bitCost = tooLow * BIT_COST_STEP;

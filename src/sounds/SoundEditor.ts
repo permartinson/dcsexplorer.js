@@ -60,7 +60,10 @@ export class SoundEditor {
     }
     const room = this.roomAt(place);
     const size = Math.min(maxSize ?? room, room);
-    const result = encodeSound({ samples: wanted, level, maxSize: size, settings });
+    const { format } = this.ctx.catalog;
+    const startsAtOdd = address % 2 === 1;
+    const request = { samples: wanted, level, maxSize: size, settings, format, startsAtOdd };
+    const result = encodeSound(request);
     if (!result) {
       throw new DcsExplorerError("no-room", `The sound can't be made as small as ${size} bytes.`);
     }

@@ -5,6 +5,7 @@ import {
   overlapCoefficients,
   SAMPLES_PER_FRAME,
 } from "../decoding/InverseTransform.js";
+import type { SoundFormat } from "../decoding/format.js";
 import { frameGain } from "../decoding/level.js";
 import { SAMPLE_RATE } from "../time.js";
 
@@ -42,9 +43,15 @@ export function framesFor(sampleCount: number): number {
 }
 
 /** The opposite of what the decoder does, except for the rounding. */
-export function toFrequencies(samples: ArrayLike<number>, level: number): Frequencies[] {
-  const { multiplier, shift } = frameGain(level, "1994");
-  const scale = -1 / (FRAME_SIZE * (multiplier / 65536 / 2 ** shift));
+export function toFrequencies(
+  samples: ArrayLike<number>,
+  level: number,
+  format: SoundFormat,
+): Frequencies[] {
+  const { multiplier, shift } = frameGain(level, format);
+  // The games from 1993 give the opposite sign
+  const sign = format === "1994" ? -1 : 1;
+  const scale = sign / (FRAME_SIZE * (multiplier / 65536 / 2 ** shift));
   const windowed = new Float64Array(FRAME_SIZE);
   return Array.from({ length: framesFor(samples.length) }, (_, frame) => {
     const start = frame * SAMPLES_PER_FRAME;
@@ -66,8 +73,13 @@ export function toFrequencies(samples: ArrayLike<number>, level: number): Freque
   });
 }
 
+/** The place of the first number in a frame that is above a frequency in Hz. */
+export function placeAbove(frequency: number): number {
+  return Math.max(2, 2 * Math.ceil((frequency * FRAME_SIZE) / SAMPLE_RATE));
+}
+
 /** Removes everything above a frequency in Hz. */
 export function removeAbove(frames: readonly Frequencies[], frequency: number): void {
-  const first = Math.max(2, 2 * Math.ceil((frequency * FRAME_SIZE) / SAMPLE_RATE));
+  const first = placeAbove(frequency);
   for (const frame of frames) frame.fill(0, first);
 }

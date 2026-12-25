@@ -10,6 +10,7 @@ import {
   typeChangeCodewords,
 } from "./chooseTypes.js";
 import type { BandChoice, EncodingTask, Subtype } from "./chooseTypes.js";
+import type { PackedSound } from "./createPackers.js";
 import { bandCodewords } from "./quantizeBand.js";
 
 const FLAG = 0x80;
@@ -38,7 +39,10 @@ export function chooseBands(task: EncodingTask, near?: BandChoices): BandChoices
 }
 
 /** Goes up or down in smaller and smaller steps for as long as it gets better. */
-function findScale(chooser: TypeChooser, near: number | undefined): BandChoice {
+export function findScale(
+  chooser: { choose(scale: number): BandChoice },
+  near: number | undefined,
+): BandChoice {
   const tried = new Map<number, BandChoice>();
   const tryScale = (scale: number): BandChoice => {
     const choice = tried.get(scale) ?? chooser.choose(scale);
@@ -59,7 +63,7 @@ function findScale(chooser: TypeChooser, near: number | undefined): BandChoice {
 }
 
 /** Writes the sound as it is in the ROM: the number of frames, the header and the frames. */
-export function packSound(task: EncodingTask, choices: BandChoices): Uint8Array {
+export function packSound(task: EncodingTask, choices: BandChoices): PackedSound {
   const totals = choices.map((bands) => bands.reduce((sum, { cost }) => sum + cost, 0));
   const subtype: Subtype = totals[1] < totals[0] ? 1 : 0;
   const bands = choices[subtype];
@@ -88,5 +92,8 @@ export function packSound(task: EncodingTask, choices: BandChoices): Uint8Array 
     });
   }
   const frameCount = task.frames.length;
-  return Uint8Array.from([frameCount >> 8, frameCount & 0xff, ...header, ...writer.toBytes()]);
+  return {
+    bytes: Uint8Array.from([frameCount >> 8, frameCount & 0xff, ...header, ...writer.toBytes()]),
+    cost: totals[subtype],
+  };
 }

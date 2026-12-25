@@ -102,18 +102,6 @@ describe("the formats from 1993", () => {
     expect(rom.sounds.info(0)?.size).toBeUndefined();
   });
 
-  test("can't replace sounds", () => {
-    for (const format of ["1993", "1993-early"] as const) {
-      const rom = load(format, program(play(LONG_SOUND), end({ after: 100 })));
-      const other = load("1994", program(play(LONG_SOUND), end({ after: 100 })));
-      expect([rom.sounds.canEncode, other.sounds.canEncode]).toEqual([false, true]);
-      const sound = other.sounds.get(0)!;
-      expect(codeOf(() => rom.sounds.encode(0, sound.samples))).toBe("unsupported-format");
-      expect(codeOf(() => rom.sounds.edit(0, sound as never))).toBe("unsupported-format");
-      expect(rom.changedFiles).toEqual([]);
-    }
-  });
-
   test("changes tracks", () => {
     const rom = load("1993", program([0, 0, 6], [0, 0, 4, 9], play(LONG_SOUND), end({ after: 9 })));
     const steps = rom.tracks.steps(0)!;

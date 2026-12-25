@@ -17,7 +17,12 @@ export const HIGHEST_SCALE = 63;
 /** Bands with their own scale change after each type. Only these depend on the subtype. */
 export const LINKED_BANDS = 3;
 /** A band that disappears is heard more than the same amount of noise. */
-const SILENCE_COST = 1.5;
+export const SILENCE_COST = 1.5;
+/** The band in the 1994 format that each frequency belongs to. The importance has those bands. */
+export const bandOfFrequency = [
+  0,
+  ...samplesPerBand.flatMap((size, band) => Array(size).fill(band)),
+];
 /** A step this much larger than anything in the band can only give silence. */
 const TOO_COARSE = 8;
 

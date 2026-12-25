@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Sounds can be replaced in the games from 1993 too: Star Trek: The Next Generation, Indiana Jones and Judge Dredd. `rom.sounds.encode()` and `rom.sounds.edit()` work as for the other games, with the same options. A new sound needs 10 to 30 percent more bytes for the same quality.
+
+### Removed
+
+- `rom.sounds.canEncode` and the error code `unsupported-format`, since sounds can be replaced in all games with DCS sound.
+
 ## [0.6.0] - 2026-12-25
 
 ### Added

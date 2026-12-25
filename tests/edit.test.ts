@@ -4,6 +4,7 @@ import type { DcsExplorerErrorCode, EncodeOptions } from "../src/DCSExplorer.js"
 import { encodeSound } from "../src/encoding/encodeSound.js";
 import { toFrequencies } from "../src/encoding/frequencies.js";
 import { end, LONG_SOUND, makeRom, OTHER_SOUND, play, program } from "./helpers/madeUpRom.js";
+import { makeSamples } from "./helpers/makeSamples.js";
 import { signalToNoise } from "./helpers/quality.js";
 
 const SAMPLE_RATE = 31250;
@@ -13,27 +14,13 @@ const LEVEL = 100;
 const SILENT = 0;
 const OTHER = 1;
 
-/** A few tones that change slowly, and some noise that is the same every time. */
-function makeSamples(length: number, seed = 1): Int16Array {
-  let random = seed;
-  return Int16Array.from({ length }, (_, i) => {
-    const time = i / SAMPLE_RATE;
-    random = (random * 16807) % 2147483647;
-    const tones = [220, 660, 1500, 3100, 9000].map(
-      (frequency, n) => Math.sin(2 * Math.PI * frequency * seed * time) / (n + 1),
-    );
-    const noise = random / 2147483647 - 0.5;
-    const loudness = 2500 * (1 + 0.5 * Math.sin(12 * time));
-    return loudness * (tones.reduce((sum, value) => sum + value, 0) + noise);
-  });
-}
-
 const originalSamples = makeSamples(FRAMES * FRAME);
 const original = encodeSound({
   samples: originalSamples,
   level: LEVEL,
   maxSize: 3001,
   settings: {},
+  format: "1994",
 })!;
 
 function loadRom() {
@@ -104,7 +91,7 @@ describe("a new sound", () => {
   test("can have better quality in some of the bands", () => {
     const { sounds } = loadRom();
     const lowBand = (sound: ArrayLike<number>) =>
-      toFrequencies(sound, LEVEL).flatMap((frame) => [...frame.slice(1, 8)]);
+      toFrequencies(sound, LEVEL, "1994").flatMap((frame) => [...frame.slice(1, 8)]);
     const wanted = lowBand(samples);
     const even = sounds.encode(OTHER, samples);
     const uneven = sounds.encode(OTHER, samples, { bandQuality: [12] });

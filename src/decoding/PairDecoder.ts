@@ -6,13 +6,13 @@ import { samplePairs } from "./samplePairs.js";
 import { PrefixCode } from "./PrefixCode.js";
 
 /** How many pairs of samples each band has. */
-const pairsPerBand = [2, 2, 2, 2, 3, 4, 5, 6, 5, 6, 7, 9, 11, 14, 12, 12, 12, 13];
+export const pairsPerBand = [2, 2, 2, 2, 3, 4, 5, 6, 5, 6, 7, 9, 11, 14, 12, 12, 12, 13];
 
-const END_OF_FRAME = -1;
+export const END_OF_FRAME = -1;
 
 /** The number of bits for each pair in a band. The header of the sound selects one of the codes. */
 // prettier-ignore
-const bitCountCodes = [
+export const bitCountCodes = [
   [[3, 0], [4, END_OF_FRAME], [4, 5], [3, 1], [3, 2], [2, 3], [2, 4]],
   [[3, 0], [4, END_OF_FRAME], [4, 3], [4, 4], [4, 7], [3, 1], [3, 2], [3, 5], [2, 6]],
   [[4, 0], [4, 1], [4, END_OF_FRAME], [4, 2], [4, 3], [4, 8], [3, 4], [3, 5], [3, 6], [2, 7]],
@@ -21,7 +21,7 @@ const bitCountCodes = [
 
 /** How much higher the scale is than in the band before, plus one. */
 // prettier-ignore
-const scaleChangeCode = new PrefixCode<number>([
+export const scaleChangeCode = new PrefixCode<number>([
   [2, 0], [2, 1], [4, 52], [4, 53], [4, 2], [4, 3], [7, 44], [7, 45], [7, 46],
   [7, 47], [7, 48], [7, 49], [7, 50], [7, 51], [7, 4], [7, 5], [7, 6], [7, 7],
   [7, 8], [7, 9], [7, 10], [7, 11], [8, 28], [8, 29], [8, 30], [8, 31], [8, 32],
@@ -30,9 +30,9 @@ const scaleChangeCode = new PrefixCode<number>([
   [8, 19], [8, 20], [8, 21], [8, 22], [8, 23], [8, 24], [8, 25], [8, 26], [8, 27],
 ]);
 
-const FIRST_SCALE = 26;
-const HIGHEST_SCALE = 57;
-const SCALE_COUNT = 54;
+export const FIRST_SCALE = 26;
+export const HIGHEST_SCALE = 57;
+export const SCALE_COUNT = 54;
 const SCALE_STEP = 0x9838;
 
 /**
@@ -70,7 +70,7 @@ export class PairDecoder implements Decoder {
       let bandScale = scale + scaleChangeCode.read(this.reader) - 1 + bitCount * 2;
       if (bandScale > HIGHEST_SCALE) bandScale -= SCALE_COUNT;
       scale = bandScale - bitCount * 2;
-      const factor = wrap(Math.floor((scaleFactor(bandScale) * multiplier) / 0x8000));
+      const factor = wrap(Math.floor((pairScaleFactor(bandScale) * multiplier) / 0x8000));
       for (let i = 0; i < pairCount; i++) {
         const pair = 2 ** bitCount + this.reader.readUnsigned(bitCount);
         for (const sample of [samplePairs[pair * 2], samplePairs[pair * 2 + 1]]) {
@@ -83,7 +83,7 @@ export class PairDecoder implements Decoder {
 }
 
 /** Four steps in the scale double it. */
-function scaleFactor(scale: number): number {
+export function pairScaleFactor(scale: number): number {
   let mantissa = 0x8000;
   for (let i = 0; i < (scale & 3); i++) mantissa = (mantissa * SCALE_STEP) >>> 15;
   return (mantissa << (scale >> 2)) >>> 16;
