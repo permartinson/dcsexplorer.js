@@ -1,9 +1,12 @@
+import { identifyFiles } from "./rom/identifyFiles.js";
+import type { IdentifiedFiles } from "./rom/identifyFiles.js";
 import { Rom } from "./rom/Rom.js";
 
 export { DcsExplorerError } from "./DcsExplorerError.js";
 export type { DcsExplorerErrorCode } from "./DcsExplorerError.js";
 export { formatAddress, formatTrackNumber } from "./hex.js";
 export type { GameInfo } from "./rom/gameInfo.js";
+export type { FoundGame, IdentifiedFiles, OtherFile } from "./rom/identifyFiles.js";
 export { Rom } from "./rom/Rom.js";
 export type { RomChecksum, RomFile } from "./rom/RomFile.js";
 export { DcsSound } from "./sounds/DcsSound.js";
@@ -23,5 +26,13 @@ export class DCSExplorer {
    */
   public static load(files: readonly Uint8Array[]): Rom {
     return Rom.load(files);
+  }
+
+  /**
+   * Tells which games the files belong to and which sound ROMs are missing, without reading the
+   * sounds. For files that come one at a time. Any files are fine, so it never throws for them.
+   */
+  public static identify(files: readonly Uint8Array[]): IdentifiedFiles {
+    return identifyFiles(files);
   }
 }

@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- `DCSExplorer.identify()` tells which games some files belong to, which sound ROMs are missing, and which files it doesn't know, without reading the sounds. It is for programs where the files can come one at a time.
+
 ## [0.1.1] - 2026-12-25
 
 ### Fixed

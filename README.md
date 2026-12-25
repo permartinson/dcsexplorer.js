@@ -57,6 +57,10 @@ writeFileSync("tracks.txt", rom.tracks.toText());
 
 - `DCSExplorer.load(files)`: reads the sound ROMs of one game, as an array of `Uint8Array`, and returns a `Rom`. A game has several sound ROMs that are used together: the first (U2 or S2) has the list of tracks, and the sounds are spread over all of them. They are recognized by their contents, so the order doesn't matter, and other files, such as the game ROM, are ignored. The data is copied. Several games can be open at the same time.
 
+- `DCSExplorer.identify(files)`: tells what the files are, without reading the sounds. Use it when files can come one at a time, or when you don't know what they are. It takes any files and doesn't throw. Copies of the same file count once. It returns:
+  - `games`: one for each first sound ROM (U2 or S2), since only that one knows which others belong to the game. Each has `game.name`, `files` (as `rom.files`), `missingChips` (for example `[3, 5]` when U3 and U5 are missing) and `isSupported`, which is `false` for the games from 1993.
+  - `others`: files that belong to none of the games, with `inputIndex` and `chip`. `chip` is the number of the chip if the file is labelled as a DCS sound ROM, otherwise `undefined`.
+
 ### `Rom`
 
 - `rom.sounds`: the sounds, see below.
