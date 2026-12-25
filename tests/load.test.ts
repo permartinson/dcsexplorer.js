@@ -51,7 +51,8 @@ describe("load", () => {
 
   test("tells what is wrong with the files", () => {
     const otherVersion = balance(changed(first, 0x7000, 1));
-    const from1993 = changed(first, 0x1500, 0x38, 0x00, 0x26, 0x3c, 0x10, 0x05, 0x0c, 0x00, 0xc0);
+    const instructions = [0x38, 0, 0x26, 0xff, 0x3c, 0x10, 0x05, 0xff, 0x0c, 0, 0xc0, 0xff];
+    const from1993 = changed(first, 0x14c8, ...instructions);
     expect(codeOf(() => DCSExplorer.load([]))).toBe("not-a-dcs-rom");
     expect(codeOf(() => DCSExplorer.load([second]))).toBe("not-a-dcs-rom");
     expect(codeOf(() => DCSExplorer.load([new Uint8Array(3)]))).toBe("not-a-dcs-rom");

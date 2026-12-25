@@ -18,8 +18,12 @@ const layouts = [
   { offset: 0x6000, chipShift: 21 },
 ] as const;
 
-/** Code that only the games from 1993 have, at about 0x1400, and the area to search. */
-const code1993 = [0x38, 0x00, 0x26, 0x3c, 0x10, 0x05, 0x0c, 0x00, 0xc0];
+/**
+ * Three instructions that only the games from 1993 have after each other, and the area to search.
+ * An instruction is 3 bytes, followed by one that isn't used.
+ */
+const instructions1993 = [0x380026, 0x3c1005, 0x0c00c0];
+const INSTRUCTION_SIZE = 4;
 const CODE_1993_START = 0x1400;
 const CODE_1993_END = 0x1a00;
 
@@ -70,8 +74,10 @@ function readEntries(file: Uint8Array, offset: number, chipShift: number) {
 }
 
 function hasCodeFrom1993(file: Uint8Array): boolean {
-  for (let start = CODE_1993_START; start < CODE_1993_END; start++) {
-    if (code1993.every((byte, i) => file[start + i] === byte)) return true;
+  for (let start = CODE_1993_START; start < CODE_1993_END; start += INSTRUCTION_SIZE) {
+    const isSame = (instruction: number, i: number) =>
+      readNumber(file, start + i * INSTRUCTION_SIZE, 3) === instruction;
+    if (instructions1993.every(isSame)) return true;
   }
   return false;
 }

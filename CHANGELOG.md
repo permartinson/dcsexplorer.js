@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - Junk Yard can be loaded. One of its tracks ends a loop that never started, and the library took that for a damaged ROM.
+- Star Trek: The Next Generation gives the error `unsupported-format`, as it should. It was loaded as if it had the newer format, and none of its sounds could be decoded.
 
 ## [0.1.0] - 2026-12-24
 
