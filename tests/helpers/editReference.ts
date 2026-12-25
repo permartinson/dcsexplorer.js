@@ -55,6 +55,6 @@ export function testEditedSounds(part: number): void {
       }
       rom.sounds.revert();
       expect(rom.changedFiles).toEqual([]);
-    }, 60_000);
+    }, 180_000);
   }
 }

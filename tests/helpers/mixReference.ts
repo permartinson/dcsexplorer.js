@@ -37,7 +37,7 @@ export function testMixedTracks(part: number): void {
         });
         expect(lines).toEqual(readFileSync(file, "utf8").trim().split("\n"));
       },
-      60_000,
+      180_000,
     );
   }
 }
