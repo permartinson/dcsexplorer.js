@@ -1,0 +1,20 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+## [0.1.0] - 2026-12-24
+
+The first version. It reads the sound ROMs, but can't change them yet.
+
+### Added
+- `DCSExplorer.load()` reads all sound ROMs of a game at once, in any order, and tells which one is missing.
+- `rom.sounds`: every sound that the game plays, decoded to samples or to a WAV file with loop points, and where it is in the ROM.
+- `rom.tracks`: which sounds each track plays and when, its intro and loop, and the same as text.
+
+[Unreleased]: https://github.com/permartinson/dcsexplorer.js/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/permartinson/dcsexplorer.js/releases/tag/v0.1.0

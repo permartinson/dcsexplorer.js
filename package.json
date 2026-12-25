@@ -1,6 +1,6 @@
 {
   "name": "dcsexplorer",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "DCSExplorer.js is a JavaScript library that reads the sound ROM files of pinball games with DCS sound. An independent TypeScript port of the decoder in DCSExplorer by Michael J Roberts",
   "author": "Per Martinson, original code by Michael J Roberts",
   "license": "BSD-3-Clause",
