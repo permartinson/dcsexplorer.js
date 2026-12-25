@@ -2,6 +2,11 @@ import type { BitReader } from "./BitReader.js";
 
 type Node<T> = { value: T } | { zero: Node<T>; one: Node<T> };
 
+export interface Codeword {
+  readonly length: number;
+  readonly bits: number;
+}
+
 /**
  * A variable-length code. The codewords are listed in order (all zeros first, all ones last), so
  * their lengths are enough to know the bits of each one.
@@ -28,5 +33,20 @@ export class PrefixCode<T> {
     let node = this.root;
     while (!("value" in node)) node = reader.readBit() === 0 ? node.zero : node.one;
     return node.value;
+  }
+
+  /** The codeword for each value, for writing. */
+  codewords(): Map<T, Codeword> {
+    const words = new Map<T, Codeword>();
+    const visit = (node: Node<T>, length: number, bits: number): void => {
+      if ("value" in node) {
+        words.set(node.value, { length, bits });
+        return;
+      }
+      visit(node.zero, length + 1, bits * 2);
+      visit(node.one, length + 1, bits * 2 + 1);
+    };
+    visit(this.root, 0, 0);
+    return words;
   }
 }

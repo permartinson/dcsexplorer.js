@@ -1,8 +1,8 @@
 # DCSExplorer.js
 
-DCSExplorer.js is a JavaScript library that reads the sound ROM files of Williams and Bally pinball games with the DCS sound system. It lists the sounds, decodes them to WAV files, mixes whole tracks, and shows which sounds each track plays and when.
+DCSExplorer.js is a JavaScript library that reads and changes the sound ROM files of Williams and Bally pinball games with the DCS sound system. It lists the sounds, decodes them to WAV files, mixes whole tracks, shows which sounds each track plays and when, and replaces sounds with new ones.
 
-It is an independent TypeScript port of the decoder in [DCSExplorer](https://github.com/mjrgh/DCSExplorer), a Windows program by Michael J Roberts, who also worked out and documented the format. It isn't the original project, and has only a part of what that can do. Please report problems with this library [here](https://github.com/permartinson/dcsexplorer.js/issues), not there.
+It is an independent TypeScript port of the decoder in [DCSExplorer](https://github.com/mjrgh/DCSExplorer), a Windows program by Michael J Roberts, who also worked out and documented the format. It isn't the original project, and has only a part of what that can do. The encoder for new sounds is written for this library and isn't a port. Please report problems with this library [here](https://github.com/permartinson/dcsexplorer.js/issues), not there.
 
 The library follows [WPCEdit.js](https://github.com/permartinson/wpcedit.js), which reads the game ROM of the same machines, and works in the same way.
 
@@ -55,6 +55,12 @@ for (const number of rom.tracks.numbers) {
 
 // What every track plays
 writeFileSync("tracks.txt", rom.tracks.toText());
+
+// A new sound in the place of the sixth one. `samples` is an Int16Array: mono, 31,250 per second
+const sound = rom.sounds.encode(5, samples);
+writeFileSync("listen-first.wav", sound.toWav());
+rom.sounds.edit(5, sound);
+for (const { inputIndex, bytes } of rom.changedFiles) writeFileSync(`new-${inputIndex}.rom`, bytes);
 ```
 
 ## API
@@ -74,6 +80,7 @@ writeFileSync("tracks.txt", rom.tracks.toText());
 - `rom.game.name`: the text at the start of the first file, for example `World Cup Soccer (c)1993 Williams`. Empty if there is none.
 - `rom.files`: the sound ROMs in order. Each has `chip` (2 for U2 or S2), `inputIndex` (its position in the array you loaded), `size` and `checksum`, with `stored`, `calculated` and `isValid`.
 - `rom.size`: the size of all files in bytes.
+- `rom.changedFiles`: the files to save after `rom.sounds.edit()`, each with `inputIndex`, `chip` and `bytes`. Empty if nothing has changed.
 
 ### `rom.sounds`
 
@@ -85,10 +92,16 @@ The ROM has no list of sounds and no names for them. These are the sounds that t
   - `address`: its address, the way the ROM's own pointers are written. `formatAddress(address)` gives it as text, for example `12B4EC`.
   - `file` and `offset`: the index in `rom.files`, and the position in that file.
   - `size`: how many bytes it takes in the ROM, or `undefined` if it is damaged.
+  - `room`: how many bytes a new sound can take there. It stays the same when the sound is changed.
+  - `isEdited`: `true` after `edit()`, until `revert()`.
   - `frameCount` and `duration`: its length in frames of 7.68 ms, and in seconds.
   - `level`: how loud the first track plays it.
   - `tracks`: the numbers of the tracks that play it.
   - `isLooped`: `true` if a track plays it over and over, with nothing in between.
+
+- `rom.sounds.encode(index, samples, options?)`: makes a new sound for the place of the sound at the index and returns an `EncodedSound`. Nothing in the ROM changes. See [Replacing sounds](#replacing-sounds).
+- `rom.sounds.edit(index, sound)`: replaces the sound with an `EncodedSound`, for all tracks that play it.
+- `rom.sounds.revert(index?)`: puts back the sound that the ROM had when it was loaded, or all of them without an index.
 
 ### `DcsSound`
 
@@ -97,6 +110,10 @@ The ROM has no list of sounds and no names for them. These are the sounds that t
 - `sound.duration`: the length in seconds, with the fade-out.
 - `sound.address` and `sound.level`.
 - `sound.toWav(options?)`: a complete WAV file as a `Uint8Array`: mono, 16 bits. `{ loop: true }` adds loop points for programs that can use them, so that the sound repeats without the fade-out.
+
+### `EncodedSound`
+
+A `DcsSound` with exactly the samples that the game will play, so listen to it before you use it. It also has `size` in bytes, `bytes` (the sound as it is stored) and `highCut`, where the treble ends in Hz.
 
 ### `rom.tracks`
 
@@ -136,9 +153,37 @@ Loop:
 
 All times in tracks are in frames of 7.68 ms: multiply by `FRAME_SECONDS` to get seconds. When a track changes the level little by little, the new level is shown as if it came at once.
 
+### Replacing sounds
+
+A new sound goes where the old one was, and can't take more bytes than that. The sounds are compressed, as in an MP3 file: fewer bytes give more noise, less treble, or both. `encode()` finds the best sound that fits.
+
+- `samples` is an `Int16Array` with one channel and 31,250 samples per second, as loud as `rom.sounds.get(index)`. In a browser, an `OfflineAudioContext` can read a sound file and convert it.
+- The length can be another than before, but the tracks don't wait for a longer sound. What they start next starts at the same time as before.
+- Encoding takes about as long as the sound lasts, or a few times that. Use a worker to keep a page responsive.
+
+Without options everything is automatic. These options can be combined, and what they leave out is still automatic:
+
+| Option | Meaning |
+|---|---|
+| `maxSize` | The most bytes to use, if not all of `info(index).room`. |
+| `highCut` | Where the treble ends, in Hz, up to 15625. Less treble leaves more space for the rest. Automatic: from 5859 to 15625, higher when there are more bytes for each second. |
+| `bandQuality` | How much lower the noise should be in each of the 16 frequency bands, in dB, from the lowest. 0 is as usual, and negative numbers give more noise. The first band ends at 488 Hz and the second at 977 Hz. The rest are 977 Hz wide, except the last, from 13,672 Hz, which is 1,953 Hz. |
+| `sections` | Parts of the sound that should have lower or higher noise than the rest, as `{ start, end, quality }`, in seconds and dB. |
+
+All of them share the same bytes. When one band or part gets better, the rest gets a little worse.
+
+```javascript
+const sound = rom.sounds.encode(5, samples, {
+  highCut: 8000,
+  sections: [{ start: 0.2, end: 0.9, quality: 4 }],
+});
+```
+
+`edit()` changes nothing but the bytes of the old sound. Two of them are used to keep the checksum of the file the same, so only the files with changed sounds need to be replaced in the machine.
+
 ### Errors
 
-When the files can't be read the library throws a `DcsExplorerError`. It is an `Error` with a `message` in English and a `code` that a program can compare with. The messages can change between versions, but the codes stay the same:
+When something can't be done the library throws a `DcsExplorerError`. It is an `Error` with a `message` in English and a `code` that a program can compare with. The messages can change between versions, but the codes stay the same:
 
 | `code` | Meaning |
 |---|---|
@@ -146,7 +191,9 @@ When the files can't be read the library throws a `DcsExplorerError`. It is an `
 | `unsupported-format` | The game is from 1993 and has the older format. |
 | `missing-file` | One or more of the sound ROMs are missing. The message says which. |
 | `several-games` | There are first sound ROMs from more than one game or version. |
-| `damaged` | The tracks can't be read. |
+| `damaged` | The tracks can't be read, or there is no sound to replace at the index. |
+| `invalid-sound` | The samples or the options for a new sound can't be used. |
+| `no-room` | A new sound can't be made small enough for its place. |
 
 A sound ROM with the wrong checksum is loaded anyway, if its label shows where it belongs. `checksum.isValid` is then `false`.
 
@@ -159,6 +206,7 @@ A sound ROM with the wrong checksum is loaded anyway, if its label shows where i
 ROM files are never part of the repository. To run all tests, put the sound ROMs in `roms/`, with one folder per game, or set `DCSEXPLORER_ROMS` to another folder with the same layout. Without them those tests are skipped, and the rest use a small made-up game.
 
 - `tests/reference/` has a fingerprint of every sound in the tested games, made with the original DCSExplorer. The library must give the same samples. The files that end in `.tracks.txt` have the mixed tracks.
+- `tests/editReference*.test.ts` replace sounds in every game, and check that everything else is as before.
 - `tests/snapshots/` shows what the library finds in each game, so that a change is always noticed.
 
 ## License

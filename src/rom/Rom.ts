@@ -7,6 +7,16 @@ import type { GameInfo } from "./gameInfo.js";
 import { RomContext } from "./RomContext.js";
 import type { RomFile } from "./RomFile.js";
 
+/** A sound ROM that isn't as it was when it was loaded. */
+export interface ChangedFile {
+  /** Its place in the array that was given to `load()`, for example to find its file name. */
+  readonly inputIndex: number;
+  /** The number of the chip: 2 for U2 or S2, 3 for U3 or S3 and so on. */
+  readonly chip: number;
+  /** A copy of the whole file, with the changes. */
+  readonly bytes: Uint8Array;
+}
+
 /** The sound ROMs of one loaded game. Several games can be open at the same time. */
 export class Rom {
   /** The files that belong to the game, starting with U2 or S2. */
@@ -18,10 +28,13 @@ export class Rom {
   /** What the first file says about the game. */
   public readonly game: GameInfo;
 
+  private readonly data: readonly Uint8Array[];
+
   private constructor(input: readonly Uint8Array[]) {
     const { files, data, catalog } = chooseFiles(input);
     const ctx = new RomContext(data, catalog);
     this.files = files;
+    this.data = data;
     this.tracks = new Tracks(ctx);
     this.sounds = new Sounds(ctx, this.tracks);
     this.game = readGameInfo(data[0]);
@@ -46,5 +59,15 @@ export class Rom {
   /** The size of all files in bytes. */
   public get size(): number {
     return this.files.reduce((sum, { size }) => sum + size, 0);
+  }
+
+  /** The files to save after `rom.sounds.edit()`. Empty if nothing has changed. */
+  public get changedFiles(): ChangedFile[] {
+    return [...this.sounds.changedFiles]
+      .sort((a, b) => a - b)
+      .map((file) => {
+        const { inputIndex, chip } = this.files[file];
+        return { inputIndex, chip, bytes: this.data[file].slice() };
+      });
   }
 }

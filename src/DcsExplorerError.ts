@@ -6,9 +6,17 @@
  * - `missing-file`: one of the game's sound ROMs isn't among the files.
  * - `several-games`: the files have the first sound ROM of more than one game or version.
  * - `damaged`: something in the ROM can't be read.
+ * - `invalid-sound`: the samples or the settings for a new sound can't be used.
+ * - `no-room`: a new sound can't be made small enough for its place in the ROM.
  */
 export type DcsExplorerErrorCode =
-  "not-a-dcs-rom" | "unsupported-format" | "missing-file" | "several-games" | "damaged";
+  | "not-a-dcs-rom"
+  | "unsupported-format"
+  | "missing-file"
+  | "several-games"
+  | "damaged"
+  | "invalid-sound"
+  | "no-room";
 
 /** An error that the library throws on purpose. */
 export class DcsExplorerError extends Error {

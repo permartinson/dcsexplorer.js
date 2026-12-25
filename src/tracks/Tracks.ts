@@ -26,7 +26,7 @@ interface KnownSound {
 
 /** The tracks of the game, by the numbers that the game asks for them with. */
 export class Tracks implements Iterable<Track> {
-  private readonly tracks: ReadonlyMap<number, Track>;
+  private tracks: ReadonlyMap<number, Track>;
   private readonly programs: ReadonlyMap<number, TrackProgram>;
   /** @internal The address of every sound that a track plays, in order. */
   public readonly soundAddresses: readonly number[];
@@ -37,15 +37,24 @@ export class Tracks implements Iterable<Track> {
       instructions.filter(({ code }) => code === InstructionCode.play).map(soundAddress),
     );
     this.soundAddresses = [...new Set(addresses)].sort((a, b) => a - b);
+    this.programs = new Map(programs.map((program) => [program.number, program]));
+    this.tracks = this.followTracks();
+  }
+
+  /** @internal Follows the tracks again, after a sound has got another length. */
+  public update(): void {
+    this.tracks = this.followTracks();
+  }
+
+  private followTracks(): Map<number, Track> {
     const sounds = new Map(
       this.soundAddresses.map((address, index) => [
         address,
-        { index, frameCount: ctx.read(address, FRAME_COUNT_SIZE) },
+        { index, frameCount: this.ctx.read(address, FRAME_COUNT_SIZE) },
       ]),
     );
-    this.programs = new Map(programs.map((program) => [program.number, program]));
-    this.tracks = new Map(
-      programs.map((program) => [program.number, followTrack(program, sounds)]),
+    return new Map(
+      [...this.programs].map(([number, program]) => [number, followTrack(program, sounds)]),
     );
   }
 

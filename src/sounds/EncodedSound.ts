@@ -1,0 +1,35 @@
+import type { EncodingSettings } from "../encoding/encodeSound.js";
+import { DcsSound } from "./DcsSound.js";
+import type { DcsSoundData } from "./DcsSound.js";
+
+export interface EncodedSoundData extends DcsSoundData {
+  readonly bytes: Uint8Array;
+  readonly highCut: number;
+}
+
+export interface EncodeOptions extends EncodingSettings {
+  /** The most bytes that the sound can take. Without it: all the room that the old sound has. */
+  readonly maxSize?: number;
+}
+
+/**
+ * A new sound in the game's own format, ready for `rom.sounds.edit()`. The samples are what the
+ * game will play, so this is what to listen to before changing anything.
+ */
+export class EncodedSound extends DcsSound {
+  /** The sound as it is stored in the ROM. */
+  public readonly bytes: Uint8Array;
+  /** Where the treble ends, in Hz. */
+  public readonly highCut: number;
+
+  constructor({ bytes, highCut, ...sound }: EncodedSoundData) {
+    super(sound);
+    this.bytes = bytes;
+    this.highCut = highCut;
+  }
+
+  /** How many bytes it takes. */
+  public get size(): number {
+    return this.bytes.length;
+  }
+}

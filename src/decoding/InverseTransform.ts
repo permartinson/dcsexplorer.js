@@ -1,14 +1,14 @@
 import { addAndRound, product, round, saturate, subtractAndRound, wrap } from "./fixedPoint.js";
 
 export const SAMPLES_PER_FRAME = 240;
-const FRAME_SIZE = 256;
+export const FRAME_SIZE = 256;
 export const OVERLAP = FRAME_SIZE - SAMPLES_PER_FRAME;
 
 /** The buffer has two extra elements, which the first step of the transform uses. */
 export const FRAME_BUFFER_SIZE = FRAME_SIZE + 2;
 
 /** How the end of one frame is mixed with the start of the next, as unsigned fractions. */
-const overlapCoefficients = [
+export const overlapCoefficients = [
   0x013c, 0x0734, 0x1090, 0x1cec, 0x2bf6, 0x3d07, 0x4ef6, 0x6029, 0x6eec, 0x79fa, 0x80df, 0x8405,
   0x8463, 0x8326, 0x816e, 0x8030,
 ];

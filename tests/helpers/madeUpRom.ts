@@ -20,12 +20,22 @@ export interface MadeUpRom {
   readonly second: Uint8Array;
 }
 
-/** `tracks` has the bytes of each track, starting with its type and channel. */
-export function makeRom(tracks: readonly (readonly number[] | undefined)[]): MadeUpRom {
+/** A place in the second file with room for a sound that isn't silent. */
+export const OTHER_SOUND = SECOND_FILE + 0x1000;
+
+/**
+ * `tracks` has the bytes of each track, starting with its type and channel. `otherSound` has the
+ * bytes of the sound at `OTHER_SOUND`.
+ */
+export function makeRom(
+  tracks: readonly (readonly number[] | undefined)[],
+  otherSound: ArrayLike<number> = [],
+): MadeUpRom {
   const second = new Uint8Array(FILE_SIZE);
   second.set(new TextEncoder().encode("U3 01/01/95"));
   second.set(silentSound(100), LONG_SOUND - SECOND_FILE);
   second.set(silentSound(50), SHORT_SOUND - SECOND_FILE);
+  second.set(otherSound, OTHER_SOUND - SECOND_FILE);
 
   const first = new Uint8Array(FILE_SIZE);
   first.set(new TextEncoder().encode("Made Up Game"), 4);

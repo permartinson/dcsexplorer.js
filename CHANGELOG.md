@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- `rom.sounds.encode()` makes a new sound that fits where an old one is, and `rom.sounds.edit()` puts it there. The encoder is written for this library. At the same size and with the same treble, it came as close to four uncompressed sounds as the ones in the games do.
+- Encoding is automatic, and options set the size, where the treble ends, and which frequencies and parts of the sound get better quality.
+- `rom.sounds.revert()` puts back one sound or all of them.
+- `rom.changedFiles` has the files to save. Their checksums are the same as before.
+- `rom.sounds.info()` has `room` and `isEdited`.
+
 ## [0.3.0] - 2026-12-25
 
 ### Added

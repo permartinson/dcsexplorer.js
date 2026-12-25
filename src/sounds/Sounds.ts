@@ -5,6 +5,8 @@ import type { RomContext } from "../rom/RomContext.js";
 import { FRAME_SECONDS } from "../time.js";
 import type { Tracks } from "../tracks/Tracks.js";
 import { DcsSound } from "./DcsSound.js";
+import type { EncodedSound, EncodeOptions } from "./EncodedSound.js";
+import { SoundEditor } from "./SoundEditor.js";
 
 export interface SoundOptions {
   /** How loud the sound is decoded, from -128 to 127. Without it: `info(index).level`. */
@@ -21,6 +23,13 @@ export interface SoundInfo {
   readonly offset: number;
   /** How many bytes it takes in the ROM, or undefined if the sound is damaged. */
   readonly size: number | undefined;
+  /**
+   * How many bytes a new sound can take, or undefined if the sound is damaged. It is a little less
+   * than what the sound took from the start, and it stays the same when the sound is changed.
+   */
+  readonly room: number | undefined;
+  /** True after `edit()`, until `revert()`. */
+  readonly isEdited: boolean;
   /** The length in frames of 7.68 ms. */
   readonly frameCount: number;
   /** The length in seconds. */
@@ -45,6 +54,7 @@ interface SoundUse {
  */
 export class Sounds implements Iterable<DcsSound | null> {
   private readonly addresses: readonly number[];
+  private readonly editor: SoundEditor;
   private uses: ReadonlyMap<number, SoundUse> | undefined;
 
   constructor(
@@ -52,6 +62,7 @@ export class Sounds implements Iterable<DcsSound | null> {
     private readonly tracks: Tracks,
   ) {
     this.addresses = tracks.soundAddresses;
+    this.editor = new SoundEditor(ctx);
   }
 
   public get count(): number {
@@ -75,19 +86,69 @@ export class Sounds implements Iterable<DcsSound | null> {
     const { file, offset } = this.ctx.locate(address);
     const bytes = this.ctx.data[file];
     const frameCount = readFrameCount(bytes, offset);
+    const size = undefinedIfDamaged(() => measureSound(bytes, offset));
     return {
       address,
       file,
       offset,
-      size: undefinedIfDamaged(() => measureSound(bytes, offset)),
+      size,
+      room: size === undefined ? undefined : this.editor.roomAt({ address, size }),
+      isEdited: this.editor.addresses.has(address),
       frameCount,
       duration: frameCount * FRAME_SECONDS,
       ...this.useOf(address),
     };
   }
 
+  /**
+   * Makes a new sound for the place of the sound at the index, without changing the ROM. The
+   * samples have to be mono, with 31,250 per second, and as loud as `get(index)`. The length can be
+   * any, but the tracks go on as if it was the same: they don't wait for a longer sound.
+   *
+   * What the options leave out is chosen automatically, so that the sound is as good as possible in
+   * the room there is. Takes about as long as the sound, or a few times that. Throws if the samples
+   * or options can't be used, or if there isn't room.
+   */
+  public encode(index: number, samples: Int16Array, options: EncodeOptions = {}): EncodedSound {
+    return this.editor.encode(this.placeOf(index), samples, options);
+  }
+
+  /**
+   * Replaces the sound at the index, for all tracks that play it. Nothing else in the ROM changes,
+   * and the checksums stay right. Throws, and changes nothing, if the sound doesn't fit.
+   */
+  public edit(index: number, sound: EncodedSound): void {
+    this.editor.edit(this.placeOf(index), sound);
+    this.update();
+  }
+
+  /** Puts back the sound that the ROM had when it was loaded, or all of them without an index. */
+  public revert(index?: number): void {
+    const addresses = index === undefined ? [...this.editor.addresses] : [this.addresses[index]];
+    addresses.forEach((address) => this.editor.revert(address));
+    this.update();
+  }
+
+  /** @internal The indices in `rom.files` of the files that have changed. */
+  public get changedFiles(): ReadonlySet<number> {
+    return this.editor.changedFiles;
+  }
+
   public *[Symbol.iterator](): Iterator<DcsSound | null> {
     for (let index = 0; index < this.count; index++) yield this.get(index);
+  }
+
+  private placeOf(index: number) {
+    const info = this.info(index);
+    if (info?.size === undefined) {
+      throw new DcsExplorerError("damaged", "There is no sound at the index, or it is damaged.");
+    }
+    return { address: info.address, level: info.level, size: info.size };
+  }
+
+  private update(): void {
+    this.tracks.update();
+    this.uses = undefined;
   }
 
   private useOf(address: number): SoundUse {

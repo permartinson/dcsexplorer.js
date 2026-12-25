@@ -159,6 +159,8 @@ describe("sounds", () => {
       file: 1,
       offset: 0x10,
       size: 18,
+      room: 16,
+      isEdited: false,
       frameCount: 100,
       duration: 0.768,
       level: 80,
