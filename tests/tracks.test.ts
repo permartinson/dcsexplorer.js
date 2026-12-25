@@ -73,6 +73,17 @@ describe("tracks", () => {
     expect(repeated).toBeUndefined();
   });
 
+  test("ignores the end of a loop that never started", () => {
+    const { times, loop: repeated } = loadTrack(
+      play(SHORT_SOUND),
+      endLoop({ after: 50 }),
+      play(SHORT_SOUND),
+      end({ after: 50 }),
+    );
+    expect(times.map(([start]) => start)).toEqual([0, 50]);
+    expect(repeated).toBeUndefined();
+  });
+
   test("cuts a sound when the next one starts on the channel, or the track ends", () => {
     const { times } = loadTrack(
       play(LONG_SOUND, { repeats: 3 }),

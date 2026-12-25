@@ -15,7 +15,7 @@ DCSExplorer.js is an independent project. It is not affiliated with, endorsed by
 
 ## Games
 
-The library reads the format that the games have from 1994 and on. It is tested with World Cup Soccer, Corvette, Jack\*Bot and Medieval Madness (1.0 and 0.20). Others should work, but haven't been tried.
+The library reads the format that the games have from 1994 and on. It is tested with World Cup Soccer, The Flintstones, Corvette, Jack\*Bot, Junk Yard, Medieval Madness (1.0 and 0.20) and Cactus Canyon. Others should work, but haven't been tried.
 
 Indiana Jones, Judge Dredd and Star Trek: The Next Generation, from 1993, have an older format that the library can't read. Games from before that don't have DCS sound.
 

@@ -108,7 +108,8 @@ class TrackPlayer {
 
   private endLoop(position: number): number | undefined {
     const loop: OpenLoop | undefined = this.openLoops[this.openLoops.length - 1];
-    if (loop === undefined) throw new DcsExplorerError("damaged", "A track ends a loop twice.");
+    // A track in Junk Yard ends a loop that never started. The sound board ignores that.
+    if (loop === undefined) return position + 1;
     if (loop.passesLeft === Infinity) {
       this.loop = { startFrame: loop.startFrame, endFrame: this.frame };
       this.playing.forEach((_, channel) => this.stopChannel(channel));

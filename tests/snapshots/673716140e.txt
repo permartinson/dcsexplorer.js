@@ -1,0 +1,619 @@
+WMS Gaming STONES Sounds (c) 1993 WMS Gaming
+U2: 524288 bytes, checksum 0, valid true
+U3: 524288 bytes, checksum ab55, valid true
+U4: 524288 bytes, checksum 19e7, valid true
+U5: 524288 bytes, checksum 54ac, valid true
+U6: 524288 bytes, checksum a957, valid true
+U7: 524288 bytes, checksum a45c, valid true
+U8: 524288 bytes, checksum 14ec, valid true
+U9: 524288 bytes, checksum 1ee2, valid true
+
+# Sounds
+0: 006E8C, 3419 bytes, 144 frames, level 120, 1 tracks from 0322: f85916506748
+1: 007BEA, 40938 bytes, 591 frames, level 120, 1 tracks from 001A: a61bc8dca5d4
+2: 011BD8, 1231 bytes, 68 frames, level 95, 1 tracks from 00A3: b021f28918ae
+3: 0120A8, 1985 bytes, 57 frames, level 95, 1 tracks from 00A4: ecd82543b1c4
+4: 01286A, 1282 bytes, 55 frames, level 95, 1 tracks from 00A5: 01e64ce4b606
+5: 012D6C, 550 bytes, 29 frames, level 100, 1 tracks from 00A6: c09c63a18ac9
+6: 012F92, 646 bytes, 40 frames, level 100, 1 tracks from 00A7: e96e0c225b47
+7: 013218, 6776 bytes, 130 frames, level 120, 1 tracks from 0019: 5c2754a661fe
+8: 014C92, 27069 bytes, 682 frames, level 105, 1 tracks from 0018, looped: 7c6653a10814
+9: 01B66E, 8933 bytes, 130 frames, level 115, 1 tracks from 0325: 2d5d8bd4a3f1
+10: 01D956, 2026 bytes, 120 frames, level 115, 1 tracks from 00C9: 60e16870f3d2
+11: 01E140, 1599 bytes, 100 frames, level 117, 1 tracks from 00CA: f9cc112c76e4
+12: 01E780, 2561 bytes, 144 frames, level 115, 1 tracks from 00CC: dd7c02474780
+13: 01F182, 10513 bytes, 242 frames, level 120, 1 tracks from 0017: 13122cae6e5b
+14: 021A94, 13672 bytes, 227 frames, level 110, 1 tracks from 0323: 182405bc614e
+15: 024FFE, 43937 bytes, 693 frames, level 125, 1 tracks from 0014: 83f1ec16f6d1
+16: 02FBA2, 35626 bytes, 563 frames, level 125, 1 tracks from 000F: 48a99207accb
+17: 0386CC, 16170 bytes, 296 frames, level 105, 1 tracks from 0005: 0b4a86540326
+18: 03C600, 30164 bytes, 494 frames, level 100, 1 tracks from 0320: ef9135ab6813
+19: 043BD6, 19924 bytes, 420 frames, level 125, 1 tracks from 026A: 38d5d37f2057
+20: 0489AA, 13807 bytes, 365 frames, level 120, 1 tracks from 0226: 1ff292d724bf
+21: 04BF9A, 979 bytes, 54 frames, level 115, 1 tracks from 006C: 44feadef6aa0
+22: 04C36E, 2391 bytes, 138 frames, level 105, 1 tracks from 00B9: 1e399866e486
+23: 04CCC6, 1037 bytes, 63 frames, level 105, 1 tracks from 00BA: 1cc01bc5e724
+24: 04D0D4, 1080 bytes, 71 frames, level 110, 1 tracks from 006E: 5788541bae8b
+25: 04D50C, 712 bytes, 62 frames, level 105, 1 tracks from 0070: 3abf62c141bb
+26: 04D7D4, 1036 bytes, 82 frames, level 115, 1 tracks from 007F: 34df144c74e0
+27: 04DBE0, 2018 bytes, 146 frames, level 100, 1 tracks from 008C: 3a179c0a515e
+28: 04E3C2, 638 bytes, 51 frames, level 110, 1 tracks from 009F: 07a04fa9cb1a
+29: 04E640, 5304 bytes, 126 frames, level 120, 1 tracks from 01FD: c2b714ccc685
+30: 04FAF8, 7604 bytes, 200 frames, level 120, 1 tracks from 01FF: 35a428608873
+31: 0518AE, 4548 bytes, 130 frames, level 120, 1 tracks from 0203: 7d7e6b2c17b2
+32: 052A72, 5827 bytes, 145 frames, level 125, 1 tracks from 0258: 54634362e457
+33: 054140, 1955 bytes, 57 frames, level 110, 1 tracks from 025A: 08e26598831a
+34: 0548E8, 1113 bytes, 30 frames, level 110, 1 tracks from 0326: 922e918cecc6
+35: 054D48, 17780 bytes, 324 frames, level 120, 1 tracks from 0016: b240c46dfac1
+36: 0592C0, 7033 bytes, 174 frames, level 100, 1 tracks from 0324: 64e15158cf99
+37: 05AE3C, 6932 bytes, 140 frames, level 120, 1 tracks from 02CA: 49c2393c0542
+38: 05C950, 13293 bytes, 195 frames, level 125, 1 tracks from 0329: 7a5c7dc3fe29
+39: 05FD42, 7483 bytes, 240 frames, level 95, 1 tracks from 00AD: 2831a7413b66
+40: 061A7E, 17527 bytes, 427 frames, level 125, 1 tracks from 01DE: f750bb74c7dd
+41: 065EF6, 16529 bytes, 312 frames, level 125, 1 tracks from 026F: 0ab3572e5af9
+42: 069F88, 54091 bytes, 823 frames, level 105, 1 tracks from 000A: a06fbb57a178
+43: 0772D4, 15820 bytes, 385 frames, level 125, 1 tracks from 01DF: f91af0042a92
+44: 07B0A0, 12083 bytes, 229 frames, level 100, 1 tracks from 0321: 05869dd08038
+45: 07DFD6, 1662 bytes, 100 frames, level 100, 1 tracks from 0061: 0adf6fa0e05c
+46: 10000E, 6567 bytes, 170 frames, level 120, 1 tracks from 0309: 880ccfef0a54
+47: 1019B6, 5059 bytes, 109 frames, level 100, 1 tracks from 0073: d4668d5fe2c0
+48: 102D7C, 19311 bytes, 275 frames, level 115, 1 tracks from 0075: e219f41aa7fd
+49: 1078EC, 14931 bytes, 279 frames, level 115, 2 tracks from 0076: 9079a3bd0d01
+50: 10B340, 5030 bytes, 235 frames, level 127, 1 tracks from 00BE: 85ac8a20eb6d
+51: 10C6E6, 4708 bytes, 138 frames, level 110, 2 tracks from 0078: e584b06394aa
+52: 10D94A, 6685 bytes, 124 frames, level 120, 1 tracks from 02E8: 407541262c4c
+53: 10F368, 8248 bytes, 262 frames, level 110, 1 tracks from 00FF: fb0dcf7e8d3b
+54: 1113A0, 10650 bytes, 176 frames, level 100, 1 tracks from 00B8: 55a527939556
+55: 113D40, 17453 bytes, 373 frames, level 95, 1 tracks from 0080: 0bfe833ab887
+56: 11816E, 4588 bytes, 168 frames, level 110, 1 tracks from 0082: 28f254219827
+57: 11935A, 5413 bytes, 173 frames, level 120, 1 tracks from 02DF: f7d43cb0b93c
+58: 11A880, 5218 bytes, 150 frames, level 95, 1 tracks from 0099: a2bafd0af462
+59: 11BCE2, 9370 bytes, 229 frames, level 120, 1 tracks from 01FB: c15bdd58f291
+60: 11E17C, 7452 bytes, 169 frames, level 125, 1 tracks from 0200: 06f3cd96b879
+61: 11FE98, 4520 bytes, 128 frames, level 125, 1 tracks from 012E: 2830f36cc93a
+62: 121042, 9831 bytes, 214 frames, level 120, 1 tracks from 0140: c02a0a33cd76
+63: 1236AA, 5092 bytes, 154 frames, level 125, 1 tracks from 014F: 2278ad3e00ad
+64: 124A8E, 4812 bytes, 179 frames, level 127, 1 tracks from 0156: c8df94fd11f2
+65: 125D5A, 33581 bytes, 885 frames, level 125, 1 tracks from 0083: 507c667d3c92
+66: 12E08A, 4508 bytes, 170 frames, level 90, 1 tracks from 0064: c50278003008
+67: 12F228, 5552 bytes, 130 frames, level 120, 1 tracks from 02E9: fa871baf89de
+68: 1307D8, 11444 bytes, 221 frames, level 125, 1 tracks from 0262: 3bca61a2774c
+69: 13348C, 5525 bytes, 122 frames, level 120, 1 tracks from 02D5: c7767e78d6b8
+70: 134A22, 11435 bytes, 250 frames, level 125, 1 tracks from 025E: d56ff081b51f
+71: 1376CE, 4705 bytes, 97 frames, level 125, 1 tracks from 01B0: 8aed817c1665
+72: 138930, 4585 bytes, 99 frames, level 120, 1 tracks from 02E7: 0b9729aa6966
+73: 139B1A, 25089 bytes, 392 frames, level 85, 2 tracks from 0003: 688ce9bd9c7d
+74: 13FD48, 5026 bytes, 187 frames, level 90, 1 tracks from 0093: 59afebcb9c95
+75: 1410EA, 4564 bytes, 220 frames, level 115, 1 tracks from 00AB: 0c63420c0290
+76: 1422BE, 241597 bytes, 3345 frames, level 120, 1 tracks from 0001: 48738fc2ee22
+77: 17D27C, 5243 bytes, 135 frames, level 110, 1 tracks from 028D: a893ba08958c
+78: 17E6F8, 4475 bytes, 106 frames, level 127, 1 tracks from 013B: a7d4d5a5f31f
+79: 17F874, 1377 bytes, 43 frames, level 90, 1 tracks from 0098: 9850fff80a78
+80: 20000E, 4381 bytes, 151 frames, level 120, 1 tracks from 02BC: 4cd4a6ba41eb
+81: 20112C, 6486 bytes, 226 frames, level 120, 1 tracks from 02F7: 2c8633bcf2fb
+82: 202A82, 3424 bytes, 94 frames, level 125, 1 tracks from 02E5: 96118ca54d1d
+83: 2037E2, 3656 bytes, 92 frames, level 125, 1 tracks from 01C2: 62c51688bc60
+84: 204634, 4012 bytes, 183 frames, level 110, 1 tracks from 0089: 1297a4fe35dc
+85: 2055E4, 4462 bytes, 111 frames, level 90, 1 tracks from 006F: 64be23bb4772
+86: 206752, 4068 bytes, 114 frames, level 75, 1 tracks from 0071: d9e97c644338
+87: 207736, 2260 bytes, 100 frames, level 105, 1 tracks from 0072: ad5e905024f1
+88: 20800A, 4303 bytes, 118 frames, level 85, 1 tracks from 0068: 37c6f1a73114
+89: 2090DA, 4446 bytes, 178 frames, level 90, 1 tracks from 006A: be2571ab8756
+90: 20A238, 7734 bytes, 198 frames, level 90, 1 tracks from 006B: 2f42d44c75ec
+91: 20C06E, 19044 bytes, 295 frames, level 115, 1 tracks from 0074: 50ca65dd48f2
+92: 210AD2, 12480 bytes, 294 frames, level 113, 1 tracks from 00B7: 59368a5deffc
+93: 213B92, 13789 bytes, 259 frames, level 105, 1 tracks from 00BB: 92138a103ebf
+94: 217170, 32319 bytes, 377 frames, level 110, 1 tracks from 0002: e51c40f9d85e
+95: 21EFB0, 3374 bytes, 287 frames, level 127, 1 tracks from 00C5: 984df8939271
+96: 21FCDE, 2446 bytes, 205 frames, level 127, 1 tracks from 00C6: dcc2e56e8ad1
+97: 22066C, 1881 bytes, 81 frames, level 85, 1 tracks from 008B: f9fd96f41621
+98: 220DC6, 10049 bytes, 340 frames, level 125, 1 tracks from 01DC: 666eecad47a6
+99: 223508, 1249 bytes, 45 frames, level 120, 1 tracks from 007B: a7a587cbab47
+100: 2239EA, 6549 bytes, 206 frames, level 120, 1 tracks from 000D: c8ec2b5c114b
+101: 2253AE, 1474 bytes, 44 frames, level 110, 1 tracks from 00B3: 41745ce782ca
+102: 225970, 4196 bytes, 140 frames, level 120, 1 tracks from 02CB: cf6b0e97dbce
+103: 2269D4, 2195 bytes, 48 frames, level 100, 1 tracks from 00FD: 1394185dd84e
+104: 227268, 936 bytes, 47 frames, level 98, 1 tracks from 03D6: e3d84c2cd594
+105: 227610, 1875 bytes, 48 frames, level 98, 1 tracks from 03D7: 6e0e9a7c280e
+106: 227D64, 3409 bytes, 76 frames, level 125, 1 tracks from 01F6: 91b4f2267256
+107: 228AB6, 1969 bytes, 60 frames, level 98, 1 tracks from 03DB: 18c0214af37d
+108: 229268, 1572 bytes, 41 frames, level 98, 1 tracks from 03DC: e9413a50cb81
+109: 22988C, 4033 bytes, 104 frames, level 98, 1 tracks from 03DD: 718fbb7c1d7e
+110: 22A84E, 3903 bytes, 126 frames, level 105, 1 tracks from 0079: 0904cb803587
+111: 22B78E, 1058 bytes, 24 frames, level 98, 1 tracks from 03D9: d187ea163252
+112: 22BBB0, 1004 bytes, 24 frames, level 98, 1 tracks from 03DA: bef29ef3812e
+113: 22BF9C, 832 bytes, 19 frames, level 98, 1 tracks from 03D4: 2365bf0395a1
+114: 22C2DC, 2961 bytes, 90 frames, level 98, 1 tracks from 03D8: 37c333d06f4b
+115: 22CE6E, 40349 bytes, 516 frames, level 90, 1 tracks from 0009, looped: 8baf3bed1542
+116: 236C56, 13895 bytes, 169 frames, level 90, 1 tracks from 0009, looped: e1e9cfef0804
+117: 23A2F6, 3454 bytes, 75 frames, level 110, 1 tracks from 0116: acda6d70af24
+118: 23B074, 3429 bytes, 74 frames, level 110, 1 tracks from 0114: 930c0cb56542
+119: 23BDDA, 2255 bytes, 167 frames, level 105, 1 tracks from 0096: 7e6eec90e978
+120: 23C6AA, 7680 bytes, 156 frames, level 120, 1 tracks from 02C3: 474183c9be1b
+121: 23E4AA, 6033 bytes, 116 frames, level 120, 1 tracks from 01FC: e8bb4dc6fbcc
+122: 23FC3C, 3769 bytes, 78 frames, level 120, 1 tracks from 01FE: 7d92bdd96f5d
+123: 240AF8, 8640 bytes, 204 frames, level 120, 1 tracks from 020B: 9f5bd78c0520
+124: 242CB8, 4327 bytes, 114 frames, level 120, 1 tracks from 02C5: 45099f3eb284
+125: 243DA0, 4439 bytes, 142 frames, level 80, 1 tracks from 0062: 9b98f0a02f35
+126: 244EF8, 9268 bytes, 187 frames, level 90, 1 tracks from 0131: 1e601e969b3c
+127: 24732C, 5052 bytes, 113 frames, level 120, 1 tracks from 0138: e2daf56cf277
+128: 2486E8, 1506 bytes, 41 frames, level 120, 1 tracks from 0139: b8d15553a1f2
+129: 248CCA, 1105 bytes, 32 frames, level 120, 1 tracks from 013A: 9f6d941f35b1
+130: 24911C, 2355 bytes, 49 frames, level 120, 1 tracks from 013E: 01e47d744fba
+131: 249A50, 1751 bytes, 43 frames, level 120, 1 tracks from 013D: 6d31d7419988
+132: 24A128, 4419 bytes, 109 frames, level 120, 1 tracks from 013F: 6763c93f29b7
+133: 24B26C, 3886 bytes, 86 frames, level 120, 1 tracks from 0142: 47bc41c5ab72
+134: 24C19A, 6657 bytes, 235 frames, level 120, 1 tracks from 0148: cf1fceb1b6c4
+135: 24DBA0, 4099 bytes, 137 frames, level 125, 1 tracks from 014D: b250d3a6a147
+136: 24EBA4, 5136 bytes, 191 frames, level 120, 1 tracks from 0154: fc4729d2b4ad
+137: 24FFB4, 12349 bytes, 331 frames, level 120, 1 tracks from 0157: 11f6845b55bb
+138: 252FFE, 4131 bytes, 100 frames, level 120, 1 tracks from 015C: eee4893bee98
+139: 254022, 3730 bytes, 111 frames, level 120, 1 tracks from 015F: 9549c1743b33
+140: 254EB8, 8731 bytes, 230 frames, level 120, 1 tracks from 010F: f0c359120794
+141: 2570D4, 3969 bytes, 98 frames, level 80, 1 tracks from 0063: d82601eba2d6
+142: 25805A, 10227 bytes, 213 frames, level 120, 1 tracks from 02D8: 01d9a0bdb28c
+143: 25A84E, 4339 bytes, 111 frames, level 120, 1 tracks from 02D6: 30d0fe015fb0
+144: 25B942, 3744 bytes, 101 frames, level 120, 1 tracks from 02C2: 6ad9d1f6b818
+145: 25C7E2, 10210 bytes, 187 frames, level 120, 1 tracks from 02C1: d05f1e66696a
+146: 25EFC4, 3422 bytes, 142 frames, level 100, 1 tracks from 008D: ed8009f7c2a6
+147: 25FD22, 1013 bytes, 25 frames, level 105, 1 tracks from 0006: d8e00e383c67
+148: 260118, 1595 bytes, 79 frames, level 85, 1 tracks from 00C3: 287f1f711894
+149: 260754, 59318 bytes, 782 frames, level 110, 1 tracks from 0013: 4e28804260b2
+150: 26EF56, 9411 bytes, 191 frames, level 120, 1 tracks from 02FC: 4402c610185b
+151: 27141A, 3286 bytes, 132 frames, level 100, 1 tracks from 007D: 5224059ec611
+152: 2720F2, 2186 bytes, 75 frames, level 105, 1 tracks from 0085: 390be5b7fd30
+153: 27297E, 4094 bytes, 116 frames, level 125, 1 tracks from 01FA: 81c8837324b8
+154: 27397C, 10614 bytes, 346 frames, level 80, 1 tracks from 00B5: db289e150e3f
+155: 2762F2, 3952 bytes, 81 frames, level 120, 1 tracks from 02D4: 400bf3320ff3
+156: 277262, 1333 bytes, 39 frames, level 85, 1 tracks from 0097: 4a1cbb1fecda
+157: 277798, 2579 bytes, 73 frames, level 85, 1 tracks from 009D: 247ce218f847
+158: 2781AC, 4309 bytes, 127 frames, level 95, 1 tracks from 009E: 16c30900e7fa
+159: 279282, 4056 bytes, 109 frames, level 90, 1 tracks from 00A0: ecb6104912a1
+160: 27A25A, 2554 bytes, 115 frames, level 100, 1 tracks from 00A2: 9f71b21df57c
+161: 27AC54, 4295 bytes, 165 frames, level 105, 1 tracks from 00B4: c62e132e0c84
+162: 27BD1C, 15862 bytes, 339 frames, level 110, 1 tracks from 012C: 87e6bdc098b2
+163: 30000E, 32141 bytes, 374 frames, level 110, 1 tracks from 0002: 9c374e0924ab
+164: 307D9C, 785 bytes, 56 frames, level 127, 1 tracks from 007A: 34dc396be693
+165: 3080AE, 15777 bytes, 335 frames, level 100, 1 tracks from 00FE: 3dc6256940e1
+166: 30BE50, 931 bytes, 34 frames, level 95, 1 tracks from 0086: a5fecf959965
+167: 30C1F4, 147787 bytes, 2061 frames, level 110, 1 tracks from 0004: 1f80e87ac9c6
+168: 330340, 108899 bytes, 1438 frames, level 110, 1 tracks from 0004: 1b84732c19c3
+169: 34ACA4, 199666 bytes, 3449 frames, level 110, 2 tracks from 0008: 4efd73833921
+170: 37B896, 17039 bytes, 316 frames, level 125, 1 tracks from 026D: 6945081e5a4f
+171: 37FB26, 1092 bytes, 58 frames, level 100, 1 tracks from 00C2: 4fa531f64f5c
+172: 40000E, 28899 bytes, 445 frames, level 105, 1 tracks from 0110: 1dd07134dc01
+173: 4070F2, 8745 bytes, 188 frames, level 125, 1 tracks from 02F9: d08d32053365
+174: 40931C, 9185 bytes, 188 frames, level 85, 1 tracks from 0067: b3821425fe0b
+175: 40B6FE, 9083 bytes, 238 frames, level 120, 1 tracks from 0307: f26697a45a81
+176: 40DA7A, 830 bytes, 18 frames, level 98, 1 tracks from 03D5: 512d7ab59d95
+177: 40DDB8, 9437 bytes, 197 frames, level 100, 1 tracks from 0105: c7dcf4fa4ef1
+178: 410296, 9058 bytes, 164 frames, level 120, 1 tracks from 02EC: 2bd236b9d942
+179: 4125F8, 14060 bytes, 174 frames, level 90, 1 tracks from 0009, looped: 309cefdb928f
+180: 415D2E, 10437 bytes, 201 frames, level 120, 1 tracks from 02DB: 3ed55a6604f9
+181: 4185F4, 9389 bytes, 177 frames, level 120, 1 tracks from 02EE: 0175bb24afe6
+182: 41AAA2, 8993 bytes, 173 frames, level 120, 1 tracks from 02D0: ff129680534d
+183: 41CDC4, 13702 bytes, 275 frames, level 125, 1 tracks from 0268: 8602b778e8f3
+184: 42034A, 7925 bytes, 249 frames, level 125, 1 tracks from 0206: fe28feff9a37
+185: 422240, 10843 bytes, 270 frames, level 120, 1 tracks from 020D: 727dd1921f50
+186: 424C9C, 8240 bytes, 187 frames, level 125, 1 tracks from 025C: 09906962f3e2
+187: 426CCC, 13987 bytes, 398 frames, level 120, 1 tracks from 0135: 94586073f3ec
+188: 42A370, 8207 bytes, 206 frames, level 120, 1 tracks from 0130: 72d3928c9013
+189: 42C382, 7801 bytes, 214 frames, level 120, 1 tracks from 0145: e4cbaf2a5b56
+190: 42E1FC, 11363 bytes, 281 frames, level 120, 1 tracks from 0158: 860ba14fb269
+191: 430E66, 13717 bytes, 356 frames, level 120, 1 tracks from 0112: b5a508110584
+192: 4343FC, 75011 bytes, 1142 frames, level 90, 1 tracks from 0007, looped: 4f046fc70373
+193: 446900, 8719 bytes, 244 frames, level 95, 1 tracks from 01AA: 627f88ac7955
+194: 448B10, 11230 bytes, 271 frames, level 125, 1 tracks from 0260: 573aff359a69
+195: 44B6EE, 13395 bytes, 187 frames, level 110, 2 tracks from 0008: 7950b2866119
+196: 44EB42, 13709 bytes, 349 frames, level 120, 1 tracks from 0136: 7dfb3769a965
+197: 4520D0, 8746 bytes, 242 frames, level 125, 1 tracks from 01B1: d8057c2bcfb0
+198: 4542FA, 1763 bytes, 66 frames, level 120, 1 tracks from 007C: 216664938c36
+199: 4549DE, 8512 bytes, 209 frames, level 120, 1 tracks from 0306: 57734840b89d
+200: 456B1E, 47676 bytes, 824 frames, level 105, 1 tracks from 0006: 00565c5d6c68
+201: 46255A, 10188 bytes, 273 frames, level 120, 1 tracks from 0301: f3af9fe60a6f
+202: 464D26, 12131 bytes, 244 frames, level 122, 1 tracks from 0261: d96e60f8f020
+203: 467C8A, 25279 bytes, 391 frames, level 85, 2 tracks from 0003: 7bb60439af4a
+204: 46DF90, 10013 bytes, 303 frames, level 85, 1 tracks from 0095: 1809789d8f6f
+205: 4706AE, 10101 bytes, 262 frames, level 120, 1 tracks from 030B: 06977053cb5d
+206: 472E24, 53186 bytes, 824 frames, level 105, 1 tracks from 000A: 71971b06a809
+207: 50000E, 16730 bytes, 384 frames, level 90, 1 tracks from 00CB: bbcff7a1b106
+208: 504168, 7645 bytes, 211 frames, level 85, 1 tracks from 0069: eb045f4e25f5
+209: 505F46, 7133 bytes, 163 frames, level 125, 1 tracks from 0133: 40bac1cdb1f0
+210: 507B24, 6183 bytes, 147 frames, level 90, 1 tracks from 0077: de339fae7eae
+211: 50934C, 30779 bytes, 377 frames, level 110, 1 tracks from 0002: 140cfee4df95
+212: 510B88, 45260 bytes, 821 frames, level 120, 1 tracks from 000D: 1822f13ea66b
+213: 51BC84, 7405 bytes, 190 frames, level 120, 1 tracks from 02FA: d0e91b3ea0db
+214: 51D972, 7682 bytes, 176 frames, level 100, 1 tracks from 00FC: f55c2cef4493
+215: 51F774, 12062 bytes, 249 frames, level 100, 1 tracks from 0102: fb7f74a739e9
+216: 522692, 17441 bytes, 405 frames, level 125, 1 tracks from 025F: e15fdc9c8b72
+217: 526AB4, 7623 bytes, 156 frames, level 120, 1 tracks from 02CD: eb92d0dc8d7b
+218: 52887C, 11745 bytes, 269 frames, level 120, 1 tracks from 025B: 8a6600219830
+219: 52B65E, 7329 bytes, 153 frames, level 120, 1 tracks from 0202: 3823cdc160af
+220: 52D300, 7604 bytes, 181 frames, level 120, 1 tracks from 0207: e42add0fb08e
+221: 52F0B4, 6129 bytes, 148 frames, level 120, 1 tracks from 0208: 43b6a42186d0
+222: 5308A8, 12030 bytes, 289 frames, level 120, 1 tracks from 020E: ea864ce41097
+223: 5337AA, 7113 bytes, 199 frames, level 125, 1 tracks from 0141: 44cdc2461348
+224: 535374, 6672 bytes, 183 frames, level 125, 1 tracks from 0149: 37331cfaceba
+225: 536D88, 7896 bytes, 190 frames, level 127, 1 tracks from 0155: 8b3d691a2940
+226: 538C60, 6238 bytes, 171 frames, level 120, 1 tracks from 015A: f39fec9321fc
+227: 53A4BE, 7176 bytes, 156 frames, level 120, 1 tracks from 015B: 53adab32dc55
+228: 53C0C6, 6577 bytes, 192 frames, level 120, 1 tracks from 015E: 6dbf3e423dad
+229: 53DA7A, 7988 bytes, 334 frames, level 120, 1 tracks from 00BD: dceabfa40bb7
+230: 53F9AE, 7413 bytes, 217 frames, level 120, 1 tracks from 02E4: bedaa62798d4
+231: 5416A4, 14756 bytes, 293 frames, level 125, 1 tracks from 0269: 8878b7958541
+232: 545048, 9142 bytes, 365 frames, level 95, 1 tracks from 0094: a9493e58599e
+233: 5473FE, 13276 bytes, 256 frames, level 125, 1 tracks from 0267: 2f33633fc623
+234: 54A7DA, 6205 bytes, 117 frames, level 120, 1 tracks from 02F0: 20f68dee93a8
+235: 54C018, 19333 bytes, 474 frames, level 120, 1 tracks from 02F1: 5c78e6fe87de
+236: 550B9E, 113387 bytes, 1639 frames, level 120, 2 tracks from 0001: 68a25b3f2eb6
+237: 56C68A, 64382 bytes, 872 frames, level 120, 1 tracks from 0001: 294a48750d4e
+238: 57C208, 6910 bytes, 153 frames, level 120, 1 tracks from 02C6: 261902e96ebf
+239: 57DD06, 8243 bytes, 218 frames, level 110, 1 tracks from 028E: 3c475b15ee3a
+240: 60000E, 6404 bytes, 151 frames, level 120, 1 tracks from 02E6: 269dbc48f9a3
+241: 601912, 5966 bytes, 138 frames, level 85, 1 tracks from 00CD: 9094c124813e
+242: 603060, 9151 bytes, 188 frames, level 85, 1 tracks from 0065: 58602b6380fd
+243: 605420, 7843 bytes, 195 frames, level 100, 2 tracks from 0066: 5c1b62e6b0c6
+244: 6072C4, 5769 bytes, 128 frames, level 95, 1 tracks from 006D: bf5c4a7306f6
+245: 60894E, 9708 bytes, 247 frames, level 120, 1 tracks from 02F8: 0c24bf281d65
+246: 60AF3A, 6860 bytes, 154 frames, level 120, 1 tracks from 02CE: 23bcb91c446e
+247: 60CA06, 6746 bytes, 130 frames, level 90, 1 tracks from 00CE: 69bd038b5589
+248: 60E460, 21561 bytes, 489 frames, level 125, 1 tracks from 0266: e14852000353
+249: 61389A, 5929 bytes, 169 frames, level 120, 1 tracks from 02DD: e970a37571c6
+250: 614FC4, 8724 bytes, 224 frames, level 125, 1 tracks from 0201: 7a1e998b81d6
+251: 6171D8, 6423 bytes, 167 frames, level 120, 1 tracks from 0204: d6c89aa775d9
+252: 618AF0, 6005 bytes, 187 frames, level 120, 1 tracks from 0211: 8e5a4193756f
+253: 61A266, 33801 bytes, 553 frames, level 125, 1 tracks from 000B: 9b142253ca16
+254: 622672, 8406 bytes, 199 frames, level 120, 1 tracks from 0134: 49dafac1c23c
+255: 624748, 6417 bytes, 201 frames, level 120, 1 tracks from 0144: 40df7d2d9394
+256: 62605A, 8933 bytes, 266 frames, level 120, 1 tracks from 014B: 6017c39ac3c0
+257: 628340, 6437 bytes, 153 frames, level 120, 1 tracks from 014E: 0e77e14f393c
+258: 629C66, 10219 bytes, 311 frames, level 120, 1 tracks from 0152: c7458ca498fe
+259: 62C452, 197521 bytes, 2342 frames, level 115, 1 tracks from 000C, looped: 01f80aa435ff
+260: 65C7E4, 5048 bytes, 134 frames, level 120, 1 tracks from 02D7: bc6e65f622dd
+261: 65DB9C, 8225 bytes, 192 frames, level 120, 1 tracks from 02E2: 5131b65c7d12
+262: 65FBBE, 6832 bytes, 122 frames, level 115, 1 tracks from 01F4: 21c0a3bdb280
+263: 66166E, 5820 bytes, 256 frames, level 105, 1 tracks from 00BC: dca9fbfd28ef
+264: 662D2A, 50993 bytes, 691 frames, level 100, 1 tracks from 000E, looped: 1248cebc0612
+265: 66F45C, 10301 bytes, 212 frames, level 125, 1 tracks from 026E: 264d410c261f
+266: 674E04, 9950 bytes, 208 frames, level 120, 1 tracks from 02F6: 0e66a7df0648
+267: 6774E2, 9064 bytes, 217 frames, level 110, 1 tracks from 028A: 172232cd0918
+268: 67984A, 6813 bytes, 207 frames, level 110, 1 tracks from 028C: 41614f0f1895
+269: 67B2E8, 9560 bytes, 212 frames, level 120, 1 tracks from 02C9: 788b217c4c94
+270: 67D840, 9691 bytes, 177 frames, level 118, 1 tracks from 0270: f6c9f3dad68d
+271: 70000E, 6177 bytes, 203 frames, level 90, 1 tracks from 0088: a5ac8e27b1fe
+272: 701830, 7832 bytes, 155 frames, level 85, 1 tracks from 00BF: 250f36fe469a
+273: 7036C8, 15398 bytes, 179 frames, level 110, 1 tracks from 0002: 76f84adedfa6
+274: 7072EE, 126247 bytes, 1496 frames, level 110, 1 tracks from 0002: d726b3f75d93
+275: 726016, 7799 bytes, 175 frames, level 120, 1 tracks from 0259: 457c1e830b19
+276: 727E8E, 9749 bytes, 277 frames, level 127, 2 tracks from 0146: 314ad8356a6a
+277: 72A4A6, 6351 bytes, 117 frames, level 100, 1 tracks from 0087: 3818b124b52f
+278: 72BD9E, 7777 bytes, 213 frames, level 120, 1 tracks from 00B6: 196d4e425b6a
+279: 72DC00, 6911 bytes, 177 frames, level 120, 1 tracks from 0205: fa484b2be25c
+280: 72F700, 11255 bytes, 232 frames, level 125, 1 tracks from 026B: 8763f5490b2b
+281: 7322F8, 14870 bytes, 228 frames, level 110, 1 tracks from 0004: 03f229bf3c9d
+282: 735D0E, 6405 bytes, 125 frames, level 120, 1 tracks from 0143: cba56b223104
+283: 737614, 11004 bytes, 304 frames, level 120, 1 tracks from 014A: 64ead488c0a8
+284: 73A114, 6308 bytes, 180 frames, level 120, 1 tracks from 0150: 2f2afccda39a
+285: 73B9B8, 6783 bytes, 199 frames, level 125, 1 tracks from 0151: f8e555fc5df3
+286: 73D438, 3625 bytes, 79 frames, level 120, 1 tracks from 0153: 72ca316e2955
+287: 73E262, 6756 bytes, 205 frames, level 120, 1 tracks from 0159: 36d971fb3528
+288: 73FCC6, 7182 bytes, 166 frames, level 120, 1 tracks from 015D: 16268c3ad525
+289: 7418D4, 21520 bytes, 530 frames, level 120, 1 tracks from 0111: 80615b61b2a7
+290: 746CE4, 6039 bytes, 146 frames, level 120, 1 tracks from 02DA: c97aa35e6874
+291: 74847C, 7946 bytes, 151 frames, level 125, 1 tracks from 026C: a31625b72403
+292: 74A386, 5651 bytes, 140 frames, level 125, 1 tracks from 01AC: cefd491c0444
+293: 74B99C, 15063 bytes, 288 frames, level 125, 1 tracks from 025D: d12dcdba0bfb
+294: 74F474, 5554 bytes, 159 frames, level 120, 1 tracks from 02E1: ab4d5ce4a48a
+295: 750A26, 8814 bytes, 202 frames, level 120, 1 tracks from 02E3: a07162d14d02
+296: 752C94, 11598 bytes, 287 frames, level 120, 1 tracks from 02FB: 3aeea0a3be90
+297: 7559E2, 28275 bytes, 403 frames, level 110, 1 tracks from 0013: fe97d95073e1
+298: 75C8A8, 15982 bytes, 318 frames, level 120, 1 tracks from 02BF: c434d64ede2b
+299: 760716, 5755 bytes, 147 frames, level 90, 1 tracks from 008F: 697e5bc0e16e
+300: 761D92, 26519 bytes, 393 frames, level 85, 2 tracks from 0003: dc4522312495
+301: 768566, 48688 bytes, 802 frames, level 125, 1 tracks from 0015: 99ecba1861cc
+302: 774398, 12079 bytes, 304 frames, level 95, 1 tracks from 007E: a82c27059b44
+303: 7772CA, 14512 bytes, 385 frames, level 125, 1 tracks from 013C: 7d3d5e3a3362
+304: 77AB7A, 21047 bytes, 470 frames, level 120, 1 tracks from 012D: 109ebf217f5e
+
+# Tracks
+0000: 0 sounds, 1 frames: 578b3168ad0e
+0001: 3 sounds, 5856 frames: 88a7cd2d8976
+0002: 6 sounds, 2974 frames, loop from 0: 23277b615f5b
+0003: 4 sounds, 1570 frames, loop from 0: 0973aded36b6
+0004: 3 sounds, 3436 frames, loop from 0: 891069631b77
+0005: 1 sounds, 327 frames: 76bb7e5bf771
+0006: 2 sounds, 825 frames, loop from 0: 1dd257e71410
+0007: 1 sounds, 1142 frames, loop from 0: 46870f79c10a
+0008: 2 sounds, 3636 frames, loop from 0: 85db43d0a3c0
+0009: 4 sounds, 1376 frames, loop from 0: a2c50e6c9f70
+000A: 2 sounds, 3294 frames, loop from 0: 23e56584e0ed
+000B: 1 sounds, 501 frames: 04b335c950f8
+000C: 1 sounds, 2342 frames, loop from 0: bf858693f366
+000D: 2 sounds, 2054 frames, loop from 0: 584f99ecdf4d
+000E: 1 sounds, 691 frames, loop from 0: 18e910e26c55
+000F: 1 sounds, 563 frames: 6ba2a496f6e4
+0010: 5 sounds, 3190 frames, loop from 1620: e31a93ca1501
+0011: 2 sounds, 3636 frames, loop from 0: b8bb68a6651f
+0012: 0 sounds, 0 frames: 6fde672b6daf
+0013: 2 sounds, 1967 frames, loop from 0: 79e59c593abf
+0014: 1 sounds, 701 frames: 17398a622d9c
+0015: 1 sounds, 791 frames: b52bd2dc014d
+0016: 1 sounds, 325 frames: e85a3b3bdb27
+0017: 1 sounds, 249 frames: 4e9dd97d5e04
+0018: 1 sounds, 682 frames, loop from 0: a0493e0a28bd
+0019: 1 sounds, 130 frames: 7be05aff0d7b
+001A: 1 sounds, 571 frames: 7ed84962c17c
+0061: 1 sounds, 102 frames: 10b06cd16c8a
+0062: 1 sounds, 142 frames: 71b07f7c9542
+0063: 1 sounds, 98 frames: 44fdfdb1a6e1
+0064: 1 sounds, 161 frames: a8be977f1fae
+0065: 1 sounds, 119 frames: 5424a8fe833b
+0066: 1 sounds, 166 frames: eb63ae2b9772
+0067: 1 sounds, 159 frames: f730d676ebd7
+0068: 1 sounds, 85 frames: 4b7b126a9cd2
+0069: 1 sounds, 151 frames: 8e50dce80994
+006A: 1 sounds, 139 frames: 8fc4684c66fc
+006B: 1 sounds, 159 frames: 0790409ce25b
+006C: 1 sounds, 36 frames: 84e6ca73a938
+006D: 1 sounds, 99 frames: 899c2231eee1
+006E: 1 sounds, 45 frames: 53f5d89bab7d
+006F: 1 sounds, 92 frames: df2c77e50e67
+0070: 1 sounds, 36 frames: 09f1fe5ed5f5
+0071: 1 sounds, 85 frames: 78af8ae50320
+0072: 1 sounds, 101 frames: 8cca89be8a05
+0073: 1 sounds, 90 frames: fe0d90c61f64
+0074: 1 sounds, 276 frames: a4a215e73863
+0075: 1 sounds, 276 frames: 2cd6fcf5e18f
+0076: 1 sounds, 280 frames: 21db598d7f82
+0077: 1 sounds, 128 frames: d9bd68cd3056
+0078: 1 sounds, 119 frames: 3ef56ed243a3
+0079: 1 sounds, 127 frames: 3529fcda92d5
+007A: 1 sounds, 51 frames: b9ed2501f621
+007B: 1 sounds, 46 frames: bc05daa9f3e3
+007C: 1 sounds, 67 frames: 0025f275c1f0
+007D: 1 sounds, 151 frames: 463149134817
+007E: 1 sounds, 275 frames: 51d017457c28
+007F: 1 sounds, 41 frames: 42dbc7e9392b
+0080: 1 sounds, 324 frames: 7df845779add
+0082: 1 sounds, 139 frames: d0f99a0da946
+0083: 1 sounds, 706 frames: 3ab6a87a3862
+0085: 1 sounds, 51 frames: 6fb82839f701
+0086: 1 sounds, 21 frames: 060ca25e13ad
+0087: 1 sounds, 352 frames: 9faf18fb945a
+0088: 1 sounds, 174 frames: 287cf21d8244
+0089: 1 sounds, 154 frames: 8a269c0040ae
+008A: 1 sounds, 166 frames: e5a8a2299e04
+008B: 1 sounds, 62 frames: 2582423485eb
+008C: 1 sounds, 101 frames: c3760c8276e5
+008D: 1 sounds, 123 frames: 8f50ccbb80d5
+008F: 1 sounds, 128 frames: 8388427bfc66
+0093: 1 sounds, 168 frames: d9211f755ab5
+0094: 1 sounds, 336 frames: 081d8f255943
+0095: 1 sounds, 284 frames: 768f8b627804
+0096: 1 sounds, 56 frames: 020fd737c152
+0097: 1 sounds, 30 frames: 2e4a2a2d06db
+0098: 1 sounds, 31 frames: c0ddd834ca75
+0099: 1 sounds, 61 frames: eeeb533b96bd
+009D: 1 sounds, 59 frames: 01081b89b85d
+009E: 1 sounds, 108 frames: 861e3d794a7e
+009F: 1 sounds, 41 frames: 0e468ce7ac8a
+00A0: 1 sounds, 90 frames: c13d6efa4c31
+00A2: 1 sounds, 96 frames: ba7aa141226d
+00A3: 1 sounds, 54 frames: 96a9f75431e7
+00A4: 1 sounds, 43 frames: f43f1cc0b3bf
+00A5: 1 sounds, 43 frames: a93edc121bd2
+00A6: 1 sounds, 15 frames: 1bd053a0b6bb
+00A7: 1 sounds, 31 frames: 001dae1fa42e
+00AB: 1 sounds, 201 frames: 77fe1762a599
+00AD: 1 sounds, 231 frames: 444297a9ec62
+00B3: 1 sounds, 45 frames: add162f94ee2
+00B4: 1 sounds, 146 frames: cd87aca1471a
+00B5: 1 sounds, 317 frames: 38958da80c3d
+00B6: 1 sounds, 194 frames: ea3b3c1915be
+00B7: 1 sounds, 285 frames: f05770898c3e
+00B8: 1 sounds, 176 frames: 4eb0343b60f5
+00B9: 1 sounds, 91 frames: 53a42ea7b8cd
+00BA: 1 sounds, 51 frames: 1de778f3bceb
+00BB: 1 sounds, 240 frames: 121a4d7d98d8
+00BC: 1 sounds, 227 frames: 470fc61eb592
+00BD: 1 sounds, 315 frames: 07a434a54cab
+00BE: 1 sounds, 236 frames: bc16cf131746
+00BF: 1 sounds, 126 frames: 421122899c4e
+00C2: 1 sounds, 49 frames: 5952c6743e1a
+00C3: 1 sounds, 70 frames: bc8591bbd288
+00C5: 1 sounds, 288 frames: 26cda5dc59a8
+00C6: 1 sounds, 206 frames: 554e0c41a371
+00C9: 1 sounds, 111 frames: b5f865b7e5b4
+00CA: 1 sounds, 111 frames: b355453f2300
+00CB: 1 sounds, 313 frames: 9b069edd65f2
+00CC: 1 sounds, 111 frames: 76171756629a
+00CD: 1 sounds, 101 frames: 2894029a61b2
+00CE: 1 sounds, 101 frames: 5b81475ea1bd
+00FC: 1 sounds, 177 frames: c903832db98d
+00FD: 1 sounds, 49 frames: 38c2e06a03d6
+00FE: 1 sounds, 336 frames: 82148ed16710
+00FF: 1 sounds, 263 frames: 1fbc99e34912
+0102: 1 sounds, 250 frames: 13549305c85c
+0105: 1 sounds, 200 frames: ed186b5c907d
+010F: 1 sounds, 231 frames: 6ceff3590997
+0110: 1 sounds, 445 frames: cc7e00ac8840
+0111: 1 sounds, 531 frames: cc7a975890e1
+0112: 1 sounds, 357 frames: d1d3caf9c0f1
+0114: 1 sounds, 75 frames: 1cfbc9019c76
+0116: 1 sounds, 76 frames: a4c9df371252
+012C: 1 sounds, 340 frames: e6b74fc2fb02
+012D: 1 sounds, 471 frames: d473d7a042b6
+012E: 1 sounds, 129 frames: b238918de032
+0130: 1 sounds, 207 frames: 9f339785eac6
+0131: 1 sounds, 188 frames: 4bfbeda1cbb4
+0133: 1 sounds, 164 frames: adb698b8c81a
+0134: 1 sounds, 200 frames: 71bb002997cd
+0135: 1 sounds, 399 frames: 60311b5e9dff
+0136: 1 sounds, 350 frames: e1f85ad22cf8
+0138: 1 sounds, 114 frames: 3943fd570785
+0139: 1 sounds, 42 frames: d8f56cfb480b
+013A: 1 sounds, 53 frames: 6b0d29d60659
+013B: 1 sounds, 107 frames: 14233aa91743
+013C: 1 sounds, 386 frames: 4df7894e578f
+013D: 1 sounds, 44 frames: 5bb536231d5a
+013E: 1 sounds, 50 frames: bb778015edbd
+013F: 1 sounds, 110 frames: f79523268ceb
+0140: 1 sounds, 215 frames: 20349c62698f
+0141: 1 sounds, 200 frames: bb2b05a7a668
+0142: 1 sounds, 87 frames: 932f81fd7a26
+0143: 1 sounds, 126 frames: ef5312198677
+0144: 1 sounds, 202 frames: ea29af269dd7
+0145: 1 sounds, 215 frames: 1dcd372e11b6
+0146: 1 sounds, 278 frames: aaacbe06e915
+0148: 1 sounds, 236 frames: 07ce60d96997
+0149: 1 sounds, 184 frames: 781e1c8bccf2
+014A: 1 sounds, 305 frames: 808d18b024b8
+014B: 1 sounds, 267 frames: 4140c29a0d6c
+014C: 1 sounds, 278 frames: 0d507f41c6d0
+014D: 1 sounds, 138 frames: 20a4f98bee3c
+014E: 1 sounds, 154 frames: d79dfa6c7f3c
+014F: 1 sounds, 155 frames: b4c6f0266ec7
+0150: 1 sounds, 181 frames: 149a3bba7547
+0151: 1 sounds, 200 frames: bea5e67420d3
+0152: 1 sounds, 312 frames: eecbdc44efa3
+0153: 1 sounds, 80 frames: e32e40f5197f
+0154: 1 sounds, 192 frames: 0fd8c7fa717d
+0155: 1 sounds, 191 frames: e2f096a4ed0b
+0156: 1 sounds, 180 frames: 7ce0a28d76a5
+0157: 1 sounds, 332 frames: 4fae5795d862
+0158: 1 sounds, 282 frames: da6dd119de49
+0159: 1 sounds, 206 frames: 009e632a1caa
+015A: 1 sounds, 172 frames: 22e6d3b7edd1
+015B: 1 sounds, 157 frames: aa630b03497d
+015C: 1 sounds, 101 frames: a9e106cef9ef
+015D: 1 sounds, 167 frames: 0e00a59a0446
+015E: 1 sounds, 193 frames: 8e44e19ae410
+015F: 1 sounds, 112 frames: 44ae18574c84
+01AA: 1 sounds, 244 frames: 24325ff7111a
+01AC: 1 sounds, 141 frames: 085d90aa6ee9
+01B0: 1 sounds, 95 frames: fddf95eeda53
+01B1: 1 sounds, 243 frames: a14596bbf892
+01C2: 1 sounds, 93 frames: c22fafe10872
+01DC: 1 sounds, 341 frames: 137b5bb2fc75
+01DE: 1 sounds, 428 frames: 579ff54cfc15
+01DF: 1 sounds, 386 frames: a1665c513356
+01F4: 1 sounds, 123 frames: 391a71523487
+01F6: 1 sounds, 77 frames: ada1730b5116
+01FA: 1 sounds, 117 frames: b741e367b8b3
+01FB: 1 sounds, 230 frames: 59dd8cc9a626
+01FC: 1 sounds, 117 frames: a8dc7f58f727
+01FD: 1 sounds, 127 frames: 0dff7ec5e555
+01FE: 1 sounds, 79 frames: 7f22f5efa88e
+01FF: 1 sounds, 232 frames: d5a25457bef8
+0200: 1 sounds, 170 frames: a85fccd520aa
+0201: 1 sounds, 225 frames: b6b40adf71a8
+0202: 1 sounds, 154 frames: ec8641c9b288
+0203: 1 sounds, 131 frames: 238fb81b192d
+0204: 1 sounds, 168 frames: 4eff7b40e653
+0205: 1 sounds, 178 frames: f69270851e13
+0206: 1 sounds, 250 frames: 0f85718bd076
+0207: 1 sounds, 182 frames: 2b3e23782525
+0208: 1 sounds, 149 frames: ef2001051e6a
+020B: 1 sounds, 205 frames: e7a2235fb02d
+020D: 1 sounds, 271 frames: 6df13e8d40b8
+020E: 1 sounds, 290 frames: eb87609acf2b
+0211: 1 sounds, 188 frames: db6756934711
+0226: 1 sounds, 365 frames: 6061ef126614
+0258: 1 sounds, 147 frames: e0891b61c64b
+0259: 1 sounds, 176 frames: 341469d128c9
+025A: 1 sounds, 59 frames: 170dcdb26ad0
+025B: 1 sounds, 270 frames: eacc062b11a1
+025C: 1 sounds, 188 frames: 1db14ed0a6a6
+025D: 1 sounds, 289 frames: 6f93ad92dbc8
+025E: 1 sounds, 251 frames: 70954e8cbe5f
+025F: 1 sounds, 406 frames: 1a03b1b586c2
+0260: 1 sounds, 272 frames: 050e7a1c6f91
+0261: 1 sounds, 245 frames: 397d16287697
+0262: 1 sounds, 222 frames: d4b1e9601fc4
+0266: 1 sounds, 490 frames: 03e2e2ec5eed
+0267: 1 sounds, 277 frames: 781a77af1ed9
+0268: 1 sounds, 437 frames: 0086b3e62afd
+0269: 1 sounds, 294 frames: c63c4efa57d0
+026A: 1 sounds, 421 frames: 9854ea0d4dac
+026B: 1 sounds, 233 frames: 44ab58f25fd0
+026C: 1 sounds, 152 frames: e1bbd130323d
+026D: 1 sounds, 317 frames: 92271adebf89
+026E: 1 sounds, 213 frames: 6780ccef66d9
+026F: 1 sounds, 313 frames: 3746c47b3c73
+0270: 1 sounds, 178 frames: a3c2d5bb4d30
+028A: 1 sounds, 218 frames: 257b8310dda1
+028C: 1 sounds, 308 frames: 458e669e6430
+028D: 1 sounds, 136 frames: 6b3bdf385f88
+028E: 1 sounds, 219 frames: a736c66e2d5c
+02BC: 1 sounds, 152 frames: ddc7ae9a612c
+02BF: 1 sounds, 319 frames: ab28b56d3cc6
+02C1: 1 sounds, 168 frames: 4c5c07ea80b2
+02C2: 1 sounds, 102 frames: e6f818f907d0
+02C3: 1 sounds, 157 frames: da23b6af0b07
+02C5: 1 sounds, 115 frames: 7160e9397bce
+02C6: 1 sounds, 154 frames: 9c516a734a78
+02C9: 1 sounds, 213 frames: 96160b71141f
+02CA: 1 sounds, 141 frames: cc3b8e9f43e9
+02CB: 1 sounds, 141 frames: dc0f7be1a1af
+02CD: 1 sounds, 157 frames: fa3ecf7eb4c0
+02CE: 1 sounds, 155 frames: f236ebc26932
+02D0: 1 sounds, 178 frames: bb289d98c947
+02D4: 1 sounds, 82 frames: a386633b1c93
+02D5: 1 sounds, 123 frames: 671c260c6a35
+02D6: 1 sounds, 102 frames: 67ce019d4a3d
+02D7: 1 sounds, 135 frames: 10944625fbe6
+02D8: 1 sounds, 214 frames: 729c9f77002a
+02DA: 1 sounds, 147 frames: d686188380de
+02DB: 1 sounds, 202 frames: 00469b56ebf9
+02DD: 1 sounds, 170 frames: 37cfbfc3c74f
+02DF: 1 sounds, 174 frames: 25876231e151
+02E1: 1 sounds, 160 frames: 47754d74d13b
+02E2: 1 sounds, 193 frames: 2bbf9c0a8225
+02E3: 1 sounds, 203 frames: a00ab6c1bc2b
+02E4: 1 sounds, 218 frames: f1cadf08d589
+02E5: 1 sounds, 95 frames: 814e89212c64
+02E6: 1 sounds, 152 frames: 6f7a8c63c37c
+02E7: 1 sounds, 100 frames: e273f6646667
+02E8: 1 sounds, 125 frames: 7fc5cb8f61db
+02E9: 1 sounds, 131 frames: e0b5ff807b5a
+02EC: 1 sounds, 165 frames: e7b3e51d9e55
+02EE: 1 sounds, 178 frames: 569fcdfed31c
+02F0: 1 sounds, 118 frames: d8fa2fc8f15a
+02F1: 1 sounds, 475 frames: 8a22b6ac85e0
+02F6: 1 sounds, 209 frames: f3ba4b5463e1
+02F7: 1 sounds, 227 frames: 9b0cb0be77a9
+02F8: 1 sounds, 248 frames: 9288a6cb589e
+02F9: 1 sounds, 189 frames: cd15b51934c8
+02FA: 1 sounds, 191 frames: 3172d3145847
+02FB: 1 sounds, 288 frames: 22826277669d
+02FC: 1 sounds, 192 frames: 4867a70b0ee0
+0301: 1 sounds, 274 frames: a0ca18d0098a
+0306: 1 sounds, 210 frames: e8cad702c5ad
+0307: 1 sounds, 239 frames: fae6a6002cc0
+0309: 1 sounds, 171 frames: 632e9c4ee3bb
+030B: 1 sounds, 263 frames: f4af2da59b23
+0320: 1 sounds, 495 frames: e0bfe0d19550
+0321: 1 sounds, 121 frames: a99248546007
+0322: 1 sounds, 115 frames: d83387acfb5d
+0323: 1 sounds, 191 frames: 1a85f6359a17
+0324: 1 sounds, 151 frames: e5e64472f5ab
+0325: 1 sounds, 116 frames: 468bf80dd75c
+0326: 1 sounds, 31 frames: 0d111fcb048a
+0327: 1 sounds, 119 frames: 848cad792564
+0328: 1 sounds, 280 frames: 5547ec990949
+0329: 1 sounds, 186 frames: 0cc7ba3d02fe
+03D4: 1 sounds, 12 frames: 33bf4ca0a0ef
+03D5: 1 sounds, 11 frames: 42abd2db1de1
+03D6: 1 sounds, 42 frames: b5bfdb97ba90
+03D7: 1 sounds, 37 frames: 9116e2f1849c
+03D8: 1 sounds, 76 frames: 8fd5212c7a71
+03D9: 1 sounds, 17 frames: a49c68e3a1c2
+03DA: 1 sounds, 17 frames: fa0a0e82569d
+03DB: 1 sounds, 50 frames: 28e9755301e7
+03DC: 1 sounds, 33 frames: fcb852a0b7b1
+03DD: 1 sounds, 93 frames: 7e4d73f64fef
+03E3: 0 sounds, 0 frames: 42fcb333cdcf
+03E4: 0 sounds, 0 frames: 41b5094ae081
+03E5: 0 sounds, 0 frames: 47a533055395
+03E6: 0 sounds, 0 frames: 96d8a81fbb59
+03E7: 0 sounds, 5 frames: 722f8ca59551

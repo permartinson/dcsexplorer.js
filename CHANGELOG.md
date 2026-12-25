@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- Junk Yard can be loaded. One of its tracks ends a loop that never started, and the library took that for a damaged ROM.
+
 ## [0.1.0] - 2026-12-24
 
 The first version. It reads the sound ROMs, but can't change them yet.
