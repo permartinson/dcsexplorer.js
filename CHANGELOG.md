@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-25
+
 ### Added
 
 - The three games from 1993 can be read: Star Trek: The Next Generation, Indiana Jones and Judge Dredd. Their sounds can be played and exported, and their tracks can be mixed and changed. Every sound and track in Star Trek is the same as in the original DCSExplorer. So is what could be tested of the other two: U2 of Indiana Jones, and U5 and U9 of Judge Dredd.
@@ -64,7 +66,8 @@ The first version. It reads the sound ROMs, but can't change them yet.
 - `rom.sounds`: every sound that the game plays, decoded to samples or to a WAV file with loop points, and where it is in the ROM.
 - `rom.tracks`: which sounds each track plays and when, its intro and loop, and the same as text.
 
-[Unreleased]: https://github.com/permartinson/dcsexplorer.js/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/permartinson/dcsexplorer.js/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/permartinson/dcsexplorer.js/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/permartinson/dcsexplorer.js/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/permartinson/dcsexplorer.js/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/permartinson/dcsexplorer.js/compare/v0.2.0...v0.3.0
