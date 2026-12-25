@@ -42,6 +42,13 @@ describe("load", () => {
     expect(rom.files.map(({ checksum }) => checksum.isValid)).toEqual([true, false]);
   });
 
+  test("copies the files", () => {
+    const [ownFirst, ownSecond] = [first.slice(), second.slice()];
+    const rom = DCSExplorer.load([ownFirst, ownSecond]);
+    ownSecond.fill(0xff);
+    expect(rom.sounds.get(0)?.samples.every((sample) => sample === 0)).toBe(true);
+  });
+
   test("tells what is wrong with the files", () => {
     const otherVersion = balance(changed(first, 0x7000, 1));
     const from1993 = changed(first, 0x1500, 0x38, 0x00, 0x26, 0x3c, 0x10, 0x05, 0x0c, 0x00, 0xc0);
@@ -53,5 +60,17 @@ describe("load", () => {
     expect(codeOf(() => DCSExplorer.load([first, otherVersion, second]))).toBe("several-games");
     expect(codeOf(() => DCSExplorer.load([balance(from1993), second]))).toBe("unsupported-format");
     expect(() => DCSExplorer.load([first])).toThrow(/missing: U3/);
+  });
+
+  test("rejects a track that plays a sound outside the files", () => {
+    const rom = makeRom([program(play(0x700000), end())]);
+    expect(codeOf(() => DCSExplorer.load([rom.first, rom.second]))).toBe("damaged");
+  });
+
+  test("rejects a track with an instruction or a type that doesn't exist", () => {
+    for (const track of [program([0, 0, 0x55]), [9, 0]]) {
+      const rom = makeRom([track]);
+      expect(codeOf(() => DCSExplorer.load([rom.first, rom.second]))).toBe("damaged");
+    }
   });
 });

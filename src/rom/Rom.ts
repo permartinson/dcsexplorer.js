@@ -1,19 +1,29 @@
 import { DcsExplorerError } from "../DcsExplorerError.js";
+import { Sounds } from "../sounds/Sounds.js";
+import { Tracks } from "../tracks/Tracks.js";
 import { chooseFiles } from "./chooseFiles.js";
 import { readGameInfo } from "./gameInfo.js";
 import type { GameInfo } from "./gameInfo.js";
+import { RomContext } from "./RomContext.js";
 import type { RomFile } from "./RomFile.js";
 
 /** The sound ROMs of one loaded game. Several games can be open at the same time. */
 export class Rom {
   /** The files that belong to the game, starting with U2 or S2. */
   public readonly files: readonly RomFile[];
+  /** The sounds, as they are stored in the ROM. */
+  public readonly sounds: Sounds;
+  /** The tracks, which play the sounds. */
+  public readonly tracks: Tracks;
   /** What the first file says about the game. */
   public readonly game: GameInfo;
 
   private constructor(input: readonly Uint8Array[]) {
-    const { files, data } = chooseFiles(input);
+    const { files, data, catalog } = chooseFiles(input);
+    const ctx = new RomContext(data, catalog);
     this.files = files;
+    this.tracks = new Tracks(ctx);
+    this.sounds = new Sounds(ctx, this.tracks);
     this.game = readGameInfo(data[0]);
   }
 
