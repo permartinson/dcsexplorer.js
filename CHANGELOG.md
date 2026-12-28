@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-28
+
+### Added
+
+- `rom.sounds.add()` adds a sound without replacing another one, and `rom.sounds.encodeNew()` makes it. `rom.sounds.largestNewRoom` tells how large it can be.
+- `rom.tracks.add()` adds a track, for example for a new sound. `rom.tracks.unusedNumbers` has the numbers that it can get.
+
 ## [0.8.0] - 2026-12-28
 
 ### Added
@@ -91,7 +98,8 @@ The first version. It reads the sound ROMs, but can't change them yet.
 - `rom.sounds`: every sound that the game plays, decoded to samples or to a WAV file with loop points, and where it is in the ROM.
 - `rom.tracks`: which sounds each track plays and when, its intro and loop, and the same as text.
 
-[Unreleased]: https://github.com/permartinson/dcsexplorer.js/compare/v0.8.0...HEAD
+[Unreleased]: https://github.com/permartinson/dcsexplorer.js/compare/v0.9.0...HEAD
+[0.9.0]: https://github.com/permartinson/dcsexplorer.js/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/permartinson/dcsexplorer.js/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/permartinson/dcsexplorer.js/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/permartinson/dcsexplorer.js/compare/v0.5.0...v0.6.0
