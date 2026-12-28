@@ -24,11 +24,11 @@ export function mixTrack(
     format,
     findTrack,
     readFrameCount: (address) => {
-      const { file, offset } = ctx.locate(address);
+      const { file, offset } = ctx.locateSound(address);
       return readFrameCount(ctx.data[file], offset);
     },
     openSound: (address) => {
-      const { file, offset } = ctx.locate(address);
+      const { file, offset } = ctx.locateSound(address);
       return new SoundReader(ctx.data[file], offset, format);
     },
   });

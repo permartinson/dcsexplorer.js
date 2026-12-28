@@ -1,6 +1,7 @@
 import { DcsExplorerError } from "../DcsExplorerError.js";
 import { decodeSound, measureSound, readFrameCount } from "../decoding/decodeSound.js";
 import { DEFAULT_LEVEL } from "../decoding/level.js";
+import type { RomChanges } from "../rom/RomChanges.js";
 import type { RomContext } from "../rom/RomContext.js";
 import { FRAME_SECONDS } from "../time.js";
 import type { Tracks } from "../tracks/Tracks.js";
@@ -15,7 +16,10 @@ export interface SoundOptions {
 
 /** Where a sound is, and which tracks play it. */
 export interface SoundInfo {
-  /** The address of the sound, the way the ROM's own pointers are written. */
+  /**
+   * The address that the sound had when the ROM was loaded, the way the ROM's own pointers are
+   * written. It stays the same when a larger sound moves, so it can be used as a name.
+   */
   readonly address: number;
   /** The index in `rom.files` of the file that holds it. */
   readonly file: number;
@@ -24,10 +28,16 @@ export interface SoundInfo {
   /** How many bytes it takes in the ROM, or undefined if the sound is damaged. */
   readonly size: number | undefined;
   /**
-   * How many bytes a new sound can take, or undefined if the sound is damaged. It is a little less
-   * than what the sound took from the start, and it stays the same when the sound is changed.
+   * How many bytes a new sound can take without moving, or undefined if the sound is damaged. It is
+   * a little less than what the sound took from the start, and it stays the same when the sound is
+   * changed.
    */
   readonly room: number | undefined;
+  /**
+   * How many bytes a new sound can take if it moves to free space, or undefined if the sound is
+   * damaged. It gets less when other changes use the space, and more after `rom.expand()`.
+   */
+  readonly largestRoom: number | undefined;
   /** True after `edit()`, until `revert()`. */
   readonly isEdited: boolean;
   /** The length in frames of 7.68 ms. */
@@ -56,15 +66,16 @@ export class Sounds implements Iterable<DcsSound | null> {
   private readonly addresses: readonly number[];
   private readonly editor: SoundEditor;
   private uses: ReadonlyMap<number, SoundUse> | undefined;
-  /** The `tracks.revision` that `uses` was made for. */
+  /** The `ctx.revision` that `uses` was made for. */
   private usesRevision = 0;
 
   constructor(
     private readonly ctx: RomContext,
+    private readonly changes: RomChanges,
     private readonly tracks: Tracks,
   ) {
     this.addresses = tracks.soundAddresses;
-    this.editor = new SoundEditor(ctx);
+    this.editor = new SoundEditor(ctx, changes);
   }
 
   public get count(): number {
@@ -75,7 +86,7 @@ export class Sounds implements Iterable<DcsSound | null> {
   public get(index: number, options: SoundOptions = {}): DcsSound | null {
     const address = this.addresses[index];
     if (address === undefined) return null;
-    const { file, offset } = this.ctx.locate(address);
+    const { file, offset } = this.ctx.locateSound(address);
     const { format } = this.ctx.catalog;
     const level = options.level ?? this.useOf(address).level;
     const samples = undefinedIfDamaged(() =>
@@ -88,7 +99,7 @@ export class Sounds implements Iterable<DcsSound | null> {
   public info(index: number): SoundInfo | null {
     const address = this.addresses[index];
     if (address === undefined) return null;
-    const { file, offset } = this.ctx.locate(address);
+    const { file, offset } = this.ctx.locateSound(address);
     const bytes = this.ctx.data[file];
     const frameCount = readFrameCount(bytes, offset);
     const size = undefinedIfDamaged(() => measureSound(bytes, offset, this.ctx.catalog.format));
@@ -97,8 +108,9 @@ export class Sounds implements Iterable<DcsSound | null> {
       file,
       offset,
       size,
-      room: size === undefined ? undefined : this.editor.roomAt({ address, size }),
-      isEdited: this.editor.addresses.has(address),
+      room: size === undefined ? undefined : this.changes.roomAt(address),
+      largestRoom: size === undefined ? undefined : this.changes.largestRoomFor(address),
+      isEdited: this.changes.sounds.has(address),
       frameCount,
       duration: frameCount * FRAME_SECONDS,
       ...this.useOf(address),
@@ -111,32 +123,30 @@ export class Sounds implements Iterable<DcsSound | null> {
    * any, but the tracks go on as if it was the same: they don't wait for a longer sound.
    *
    * What the options leave out is chosen automatically, so that the sound is as good as possible in
-   * the room there is. Takes about as long as the sound, or a few times that. Throws if the samples
-   * or options can't be used, or if there isn't room.
+   * `info(index).room`. A larger sound has to be asked for with `maxSize`. Takes about as long as the
+   * sound, or a few times that. Throws if the samples or options can't be used, or if there isn't
+   * room.
    */
   public encode(index: number, samples: Int16Array, options: EncodeOptions = {}): EncodedSound {
     return this.editor.encode(this.placeOf(index), samples, options);
   }
 
   /**
-   * Replaces the sound at the index, for all tracks that play it. Nothing else in the ROM changes,
-   * and the checksums stay right. Throws, and changes nothing, if the sound doesn't fit.
+   * Replaces the sound at the index, for all tracks that play it. A sound that is larger than
+   * `info(index).room` moves to free space, and the tracks are changed to find it there. The
+   * checksums stay right. Throws, and changes nothing, if there isn't room.
    */
   public edit(index: number, sound: EncodedSound): void {
     this.editor.edit(this.placeOf(index), sound);
-    this.update();
   }
 
-  /** Puts back the sound that the ROM had when it was loaded, or all of them without an index. */
+  /**
+   * Puts back the sound that the ROM had when it was loaded, or all of them without an index. Throws,
+   * and changes nothing, if another sound has moved to its place and there is no other place for it.
+   */
   public revert(index?: number): void {
-    const addresses = index === undefined ? [...this.editor.addresses] : [this.addresses[index]];
-    addresses.forEach((address) => this.editor.revert(address));
-    this.update();
-  }
-
-  /** @internal The indices in `rom.files` of the files that have changed. */
-  public get changedFiles(): ReadonlySet<number> {
-    return this.editor.changedFiles;
+    if (index === undefined) this.changes.revertSounds();
+    else if (this.addresses[index] !== undefined) this.changes.revertSounds(this.addresses[index]);
   }
 
   public *[Symbol.iterator](): Iterator<DcsSound | null> {
@@ -148,17 +158,13 @@ export class Sounds implements Iterable<DcsSound | null> {
     if (info?.size === undefined) {
       throw new DcsExplorerError("damaged", "There is no sound at the index, or it is damaged.");
     }
-    return { address: info.address, level: info.level, size: info.size };
-  }
-
-  private update(): void {
-    this.tracks.update();
+    return { address: info.address, level: info.level };
   }
 
   private useOf(address: number): SoundUse {
-    if (!this.uses || this.usesRevision !== this.tracks.revision) {
+    if (!this.uses || this.usesRevision !== this.ctx.revision) {
       this.uses = findUses(this.tracks);
-      this.usesRevision = this.tracks.revision;
+      this.usesRevision = this.ctx.revision;
     }
     return this.uses.get(address) ?? { level: DEFAULT_LEVEL, tracks: [], isLooped: false };
   }

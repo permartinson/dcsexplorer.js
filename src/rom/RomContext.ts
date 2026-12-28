@@ -14,10 +14,20 @@ export interface FilePosition {
 
 /** The bytes of the sound ROMs, and how the pointers in them work. */
 export class RomContext {
+  /** The new addresses of the sounds that have moved, by their old ones. */
+  public movedSounds: ReadonlyMap<number, number> = new Map();
+  /** Goes up every time something changes. */
+  public revision = 0;
+
   constructor(
-    public readonly data: readonly Uint8Array[],
-    public readonly catalog: Catalog,
+    public data: readonly Uint8Array[],
+    public catalog: Catalog,
   ) {}
+
+  /** Where the sound is now, by the address that it had when the ROM was loaded. */
+  public locateSound(address: number): FilePosition {
+    return this.locate(this.movedSounds.get(address) ?? address);
+  }
 
   /** The file and position for an address, which is how the ROM writes its 3-byte pointers. */
   public locate(address: number): FilePosition {

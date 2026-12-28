@@ -4,7 +4,7 @@ import type { Catalog, CatalogEntry } from "./catalog.js";
 import { calculateChecksum } from "./RomFile.js";
 import type { RomFile } from "./RomFile.js";
 
-const FIRST_CHIP = 2;
+export const FIRST_CHIP = 2;
 
 /** Every file but the first starts with its name and a date, for example `U3 05/10/94`. */
 const LABEL = /^[US](\d) /;
@@ -12,8 +12,9 @@ const LABEL_SIZE = 3;
 
 export interface ChosenFiles {
   readonly catalog: Catalog;
-  readonly files: readonly RomFile[];
-  /** The bytes of each file in `files`. */
+  /** The place of each file in the array that was given to `load()`. */
+  readonly inputIndexes: readonly number[];
+  /** The bytes of each file. */
   readonly data: readonly Uint8Array[];
 }
 
@@ -38,7 +39,8 @@ export function chooseFiles(input: readonly Uint8Array[]): ChosenFiles {
       `Some of the sound ROMs of the game are missing: ${missing}. They can also be called S instead of U.`,
     );
   }
-  return { catalog, files, data: files.map(({ inputIndex }) => input[inputIndex]) };
+  const inputIndexes = files.flatMap(({ inputIndex }) => inputIndex ?? []);
+  return { catalog, inputIndexes, data: inputIndexes.map((index) => input[index]) };
 }
 
 export function toCandidate(bytes: Uint8Array, inputIndex: number): Candidate {
@@ -91,6 +93,12 @@ function findOther(candidates: readonly Candidate[], entry: CatalogEntry, chip: 
 export function readLabel(bytes: Uint8Array): number | undefined {
   const match = LABEL.exec(String.fromCharCode(...bytes.subarray(0, LABEL_SIZE)));
   return match ? Number(match[1]) : undefined;
+}
+
+/** The letter before the number in the names of the chips. */
+export function readPrefix(files: readonly Uint8Array[]): string {
+  const labelled = files.find((bytes) => readLabel(bytes) !== undefined);
+  return labelled ? String.fromCharCode(labelled[0]) : "U";
 }
 
 function describeFile(file: Candidate, chip: number, entry: CatalogEntry): RomFile {

@@ -1,6 +1,6 @@
 # DCSExplorer.js
 
-DCSExplorer.js is a JavaScript library that reads and changes the sound ROM files of Williams and Bally pinball games with the DCS sound system. It lists the sounds, decodes them to WAV files, mixes whole tracks, shows which sounds each track plays and when, and replaces sounds with new ones.
+DCSExplorer.js is a JavaScript library that reads and changes the sound ROM files of Williams and Bally pinball games with the DCS sound system. It lists the sounds, decodes them to WAV files, mixes whole tracks, shows which sounds each track plays and when, and replaces sounds with new ones. If there is no room for a sound, it can add sound ROMs or make them larger.
 
 It is an independent TypeScript port of the decoder in [DCSExplorer](https://github.com/mjrgh/DCSExplorer), a Windows program by Michael J Roberts, who also worked out and documented the format. It isn't the original project, and has only a part of what that can do. The encoder for new sounds is written for this library and isn't a port. Please report problems with this library [here](https://github.com/permartinson/dcsexplorer.js/issues), not there.
 
@@ -80,9 +80,13 @@ for (const { inputIndex, bytes } of rom.changedFiles) writeFileSync(`new-${input
 - `rom.sounds`: the sounds, see below.
 - `rom.tracks`: the tracks, see below.
 - `rom.game.name`: the text at the start of the first file, for example `World Cup Soccer (c)1993 Williams`. Empty if there is none.
-- `rom.files`: the sound ROMs in order. Each has `chip` (2 for U2 or S2), `inputIndex` (its position in the array you loaded), `size` and `checksum`, with `stored`, `calculated` and `isValid`.
+- `rom.files`: the sound ROMs in order. Each has `chip` (2 for U2 or S2), `inputIndex` (its position in the array you loaded, or `undefined` for one that `rom.expand()` has added), `size` and `checksum`, with `stored`, `calculated` and `isValid`.
 - `rom.size`: the size of all files in bytes.
-- `rom.changedFiles`: the files to save after `rom.sounds.edit()` or `rom.tracks.edit()`, each with `inputIndex`, `chip` and `bytes`. Empty if nothing has changed.
+- `rom.changedFiles`: the files to save after a change, each with `inputIndex`, `chip` and `bytes`. Empty if nothing has changed.
+- `rom.expansions`: the sound ROMs that can be added or made larger, or an empty array. Each has `chip`, `size` (0 for an empty place), `sizes` (the sizes it can have instead, in bytes) and `factorySizes`. Those are the sizes that some game with the same kind of sound board had from the factory. It isn't known if the board can use the others.
+- `rom.expand(chip, size)`: makes a sound ROM larger, or adds one. See [Larger and more sound ROMs](#larger-and-more-sound-roms).
+- `rom.updateChecksums()`: makes the checksums of all files right. `edit()` and `expand()` keep them as they were, so this is only for files that were wrong when they were loaded. The checksums are in the first file, so that is the one that changes. A wrong checksum can mean that a file is damaged, and the file is still damaged after this. So find out why it is wrong first.
+- `rom.revert()`: puts back everything as it was when the ROM was loaded, also the sizes and the checksums.
 
 ### `rom.sounds`
 
@@ -91,10 +95,11 @@ The ROM has no list of sounds and no names for them. These are the sounds that t
 - `rom.sounds.count`: the number of sounds.
 - `rom.sounds.get(index, options?)`: decodes the sound and returns a `DcsSound`, or `null` if there is none or it is damaged. It is decoded as loud as the first track plays it. `{ level }` gives another level, from -128 to 127. `rom.sounds` can also be used in a `for...of` loop.
 - `rom.sounds.info(index)`: where the sound is, without decoding it to samples, or `null` if there is none:
-  - `address`: its address, the way the ROM's own pointers are written. `formatAddress(address)` gives it as text, for example `12B4EC`.
-  - `file` and `offset`: the index in `rom.files`, and the position in that file.
+  - `address`: the address it had when the ROM was loaded, the way the ROM's own pointers are written. It stays the same if the sound moves, so it can be used as a name. `formatAddress(address)` gives it as text, for example `12B4EC`.
+  - `file` and `offset`: where it is now, as the index in `rom.files` and the position in that file.
   - `size`: how many bytes it takes in the ROM, or `undefined` if it is damaged.
   - `room`: how many bytes a new sound can take there. It stays the same when the sound is changed.
+  - `largestRoom`: how many bytes a new sound can take if it moves to free space. It gets less when other changes use the space, and more after `rom.expand()`.
   - `isEdited`: `true` after `edit()`, until `revert()`.
   - `frameCount` and `duration`: its length in frames of 7.68 ms, and in seconds.
   - `level`: how loud the first track plays it.
@@ -161,7 +166,7 @@ All times in tracks are in frames of 7.68 ms: multiply by `FRAME_SECONDS` to get
 
 ### Replacing sounds
 
-A new sound goes where the old one was, and can't take more bytes than that. The sounds are compressed, as in an MP3 file: fewer bytes give more noise, less treble, or both. `encode()` finds the best sound that fits.
+A new sound goes where the old one was, and doesn't take more bytes than that unless you ask for it. The sounds are compressed, as in an MP3 file: fewer bytes give more noise, less treble, or both. `encode()` finds the best sound that fits.
 
 - `samples` is an `Int16Array` with one channel and 31,250 samples per second, as loud as `rom.sounds.get(index)`. In a browser, an `OfflineAudioContext` can read a sound file and convert it.
 - The length can be another than before, but the tracks don't wait for a longer sound. What they start next starts at the same time as before.
@@ -171,7 +176,7 @@ Without options everything is automatic. These options can be combined, and what
 
 | Option | Meaning |
 |---|---|
-| `maxSize` | The most bytes to use, if not all of `info(index).room`. |
+| `maxSize` | The most bytes to use. Without it: `info(index).room`. A larger sound, up to `info(index).largestRoom`, has to move, see below. |
 | `highCut` | Where the treble ends, in Hz, up to 15625. Less treble leaves more space for the rest. Automatic: from 5859 to 15625, higher when there are more bytes for each second. |
 | `bandQuality` | How much lower the noise should be in each of the 16 frequency bands, in dB, from the lowest. 0 is as usual, and negative numbers give more noise. The first band ends at 488 Hz and the second at 977 Hz. The rest are 977 Hz wide, except the last, from 13,672 Hz, which is 1,953 Hz. |
 | `sections` | Parts of the sound that should have lower or higher noise than the rest, as `{ start, end, quality }`, in seconds and dB. |
@@ -185,7 +190,39 @@ const sound = rom.sounds.encode(5, samples, {
 });
 ```
 
-`edit()` changes nothing but the bytes of the old sound. Two of them are used to keep the checksum of the file the same, so only the files with changed sounds need to be replaced in the machine.
+A sound that fits where the old one was changes nothing but those bytes. Two of them are used to keep the checksum of the file the same, so only the files with changed sounds need to be replaced in the machine.
+
+A sound that is larger than that moves to free space, and the tracks that play it are changed to find it there. So the first sound ROM (U2 or S2) has to be replaced too. The old place can then be used by other sounds that move. The games have little free space, at most 9 kB in each ROM of the four where it was measured. To keep the quality of a sound that gets longer, give it as much more space as it is longer:
+
+```javascript
+const { room, duration, largestRoom } = rom.sounds.info(5);
+const wanted = Math.ceil((room * samples.length) / SAMPLE_RATE / duration);
+if (wanted <= largestRoom) rom.sounds.edit(5, rom.sounds.encode(5, samples, { maxSize: wanted }));
+```
+
+### Larger and more sound ROMs
+
+`rom.expand()` gives a game more free space for sounds and tracks. It adds a sound ROM in the next empty place on the sound board, or makes one larger. **See it as a last resort**, when a sound can't be made shorter or with lower quality, and there is no room for it in another way:
+
+- **It doesn't work in PinMAME, or in Visual Pinball, which uses it.** They have a fixed number of files and a fixed size for each.
+- **A machine needs other chips:** a larger or a new one, and always a new U2 or S2, which has the list of all files.
+- **It hasn't been tried in a real machine.** It is tested with the sound programs of six games in a changed PinMAME.
+
+```javascript
+console.log(rom.expansions); // [{ chip: 2, size: 524288, sizes: [1048576], factorySizes: [1048576] }, ...]
+rom.expand(2, 1048576);
+```
+
+What is possible depends on the sound board:
+
+| Sound board | Places | Sizes |
+|---|---|---|
+| **U2 to U9**, the games from 1993 to 1995 | 8 | 512 kB. The sound program can use 1 MB too, but no game had that from the factory, and it isn't known if the board can. |
+| **S2 to S7**, the later games (WPC-95) | 6 | 512 kB or 1 MB. Both were used from the factory. |
+
+On the later boards it is often best to make S2 larger, if it has 512 kB. It has to be replaced anyway, so that is the only new chip if the sound also goes there.
+
+512 kB is about a minute and a half of sound. Everything in the old files keeps its address. The sound board checks all ROMs when it starts, also the new ones, and plays nothing if one is wrong.
 
 ### Changing tracks
 
@@ -220,7 +257,7 @@ rom.tracks.edit(0x0104, steps);
 
 What is in a loop has its times as in the first pass, and what comes after a loop doesn't count the other passes.
 
-A track that needs more bytes than before, or that shares its bytes with another track, moves to unused space at the end of a sound ROM. The library takes for granted that space filled with `FF` is unused. Two bytes there keep the checksum of the file the same. In the tested games all tracks are in the first sound ROM (U2 or S2), so that is the file that changes.
+A track that needs more bytes than before, or that shares its bytes with another track, moves to unused space at the end of a sound ROM. If there isn't enough, `rom.expand()` gives more. The library takes for granted that space filled with `FF` is unused. Two bytes there keep the checksum of the file the same. In the tested games all tracks are in the first sound ROM (U2 or S2), so that is the file that changes.
 
 ### Errors
 
@@ -234,7 +271,8 @@ When something can't be done the library throws a `DcsExplorerError`. It is an `
 | `damaged` | The tracks can't be read, or there is no sound to replace at the index. |
 | `invalid-sound` | The samples or the options for a new sound can't be used. |
 | `invalid-track` | The steps for a track can't be used, or there is no track with steps at the number. |
-| `no-room` | A new sound can't be made small enough for its place, or there is no free space left for a longer track. |
+| `no-room` | A new sound can't be made small enough, or there is no free space left for a larger sound, a longer track or a new checksum. |
+| `invalid-size` | The game can't have a sound ROM of that size in that place. |
 
 A sound ROM with the wrong checksum is loaded anyway, if its label shows where it belongs. `checksum.isValid` is then `false`.
 
@@ -248,6 +286,7 @@ ROM files are never part of the repository. To run all tests, put the sound ROMs
 
 - `tests/reference/` has a fingerprint of every sound in the tested games, made with the original DCSExplorer. The library must give the same samples. The files that end in `.tracks.txt` have the mixed tracks.
 - `tests/editReference*.test.ts` replace sounds in every game, and check that everything else is as before.
+- `tests/moveReference*.test.ts` add sound ROMs to every game and make them larger, move sounds there, and check that all tracks play the same sounds.
 - `tests/stepReference.test.ts` changes tracks in every game, and checks that everything else is as before.
 - `tests/snapshots/` shows what the library finds in each game, so that a change is always noticed.
 

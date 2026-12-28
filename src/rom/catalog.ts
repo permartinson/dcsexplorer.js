@@ -44,6 +44,8 @@ export interface CatalogEntry {
 }
 
 export interface Catalog {
+  /** Where the catalog is in the first file. */
+  readonly offset: number;
   /** One entry per ROM file, starting with U2 or S2. */
   readonly entries: readonly CatalogEntry[];
   readonly chipShift: number;
@@ -59,6 +61,7 @@ export function readCatalog(file: Uint8Array): Catalog | undefined {
     const entries = readEntries(file, offset, chipShift);
     if (entries === undefined) continue;
     return {
+      offset,
       entries,
       chipShift,
       trackListPointer: readNumber(file, offset + TRACK_LIST_POINTER, 3),
@@ -67,6 +70,17 @@ export function readCatalog(file: Uint8Array): Catalog | undefined {
     };
   }
   return undefined;
+}
+
+/** The bytes of the catalog's list of files. A list that got longer needs a new end. */
+export function writeEntries({ entries, chipShift }: Catalog, isLonger: boolean): Uint8Array {
+  const pair = (number: number) => [number >> 8, number & 0xff];
+  const rows = entries.flatMap(({ size, checksum }, chip) => [
+    ...pair(size / SIZE_UNIT),
+    ...pair((chip << chipShift) >> 12),
+    ...pair(checksum),
+  ]);
+  return Uint8Array.from([...rows, ...(isLonger ? pair(0) : [])]);
 }
 
 /** The first entry is the file itself, whose checksum is always 0. */

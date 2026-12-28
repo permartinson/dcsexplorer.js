@@ -1,80 +1,74 @@
 import { DcsExplorerError } from "../DcsExplorerError.js";
+import { readFrameCount } from "../decoding/decodeSound.js";
+import type { RomChanges } from "../rom/RomChanges.js";
 import type { RomContext } from "../rom/RomContext.js";
-import { InstructionCode, readInstructions, toAddress, writeInstructions } from "./instructions.js";
-import type { Instruction } from "./instructions.js";
 import { CHANNEL_COUNT } from "../mixing/Mixer.js";
 import { mixTrack } from "../mixing/mixTrack.js";
 import type { MixedTrack } from "../mixing/MixedTrack.js";
 import { playTrack } from "./playTrack.js";
+import { soundAddress } from "./programs.js";
+import type { TrackProgram } from "./programs.js";
 import { toInstructions, toSteps } from "./steps.js";
 import type { TrackStep } from "./steps.js";
 import { Track } from "./Track.js";
-import { TrackEditor } from "./TrackEditor.js";
-import type { TrackPlace } from "./TrackEditor.js";
-
-const HEADER_SIZE = 2;
-/** The number of the track that a track asks for. */
-const DEFERRED_SIZE = 2;
-const FRAME_COUNT_SIZE = 2;
-const trackTypes = { program: 1, deferred: 2, deferredIndirect: 3 } as const;
-
-interface TrackProgram {
-  readonly number: number;
-  readonly address: number;
-  readonly channel: number;
-  readonly deferredTrack?: number;
-  readonly instructions: readonly Instruction[];
-}
 
 interface KnownSound {
   readonly index: number;
   readonly frameCount: number;
 }
 
+interface FollowedTracks {
+  /** The `ctx.revision` that they were made for. */
+  readonly revision: number;
+  readonly programs: ReadonlyMap<number, TrackProgram>;
+  readonly tracks: ReadonlyMap<number, Track>;
+}
+
 /** The tracks of the game, by the numbers that the game asks for them with. */
 export class Tracks implements Iterable<Track> {
-  private tracks: ReadonlyMap<number, Track>;
-  private programs: ReadonlyMap<number, TrackProgram>;
-  private readonly editor: TrackEditor;
-  /** @internal Goes up every time the tracks may have changed. */
-  public revision = 0;
-  /** @internal The address of every sound that a track plays, in order. */
-  public readonly soundAddresses: readonly number[];
+  private known: FollowedTracks;
 
-  constructor(private readonly ctx: RomContext) {
-    const programs = readPrograms(ctx);
-    const addresses = programs.flatMap(({ instructions }) =>
-      instructions.filter(({ code }) => code === InstructionCode.play).map(soundAddress),
-    );
-    this.soundAddresses = [...new Set(addresses)].sort((a, b) => a - b);
-    this.programs = byNumber(programs);
-    this.editor = new TrackEditor(ctx, programs.map(toPlace), this.soundAddresses);
-    this.tracks = this.followTracks();
+  constructor(
+    private readonly ctx: RomContext,
+    private readonly changes: RomChanges,
+    /** @internal The address of every sound that a track plays, in order. */
+    public readonly soundAddresses: readonly number[],
+  ) {
+    this.known = this.followTracks();
   }
 
-  /** @internal Follows the tracks again, after a sound has got another length. */
-  public update(): void {
-    this.tracks = this.followTracks();
-    this.revision++;
+  /** Follows the tracks again after a change, since a sound can have got another length. */
+  private get followed(): FollowedTracks {
+    if (this.known.revision !== this.ctx.revision) this.known = this.followTracks();
+    return this.known;
   }
 
-  private followTracks(): Map<number, Track> {
+  private get tracks(): ReadonlyMap<number, Track> {
+    return this.followed.tracks;
+  }
+
+  private get programs(): ReadonlyMap<number, TrackProgram> {
+    return this.followed.programs;
+  }
+
+  private followTracks(): FollowedTracks {
     const sounds = this.knownSounds();
-    const edited = this.editor.numbers;
-    return new Map(
-      [...this.programs].map(([number, program]) => [
+    const programs = this.changes.currentPrograms;
+    const tracks = new Map(
+      [...programs].map(([number, program]) => [
         number,
-        followTrack(program, sounds, edited.has(number)),
+        followTrack(program, sounds, this.changes.tracks.has(number)),
       ]),
     );
+    return { revision: this.ctx.revision, programs, tracks };
   }
 
   private knownSounds(): ReadonlyMap<number, KnownSound> {
     return new Map(
-      this.soundAddresses.map((address, index) => [
-        address,
-        { index, frameCount: this.ctx.read(address, FRAME_COUNT_SIZE) },
-      ]),
+      this.soundAddresses.map((address, index) => {
+        const { file, offset } = this.ctx.locateSound(address);
+        return [address, { index, frameCount: readFrameCount(this.ctx.data[file], offset) }];
+      }),
     );
   }
 
@@ -115,19 +109,12 @@ export class Tracks implements Iterable<Track> {
   public edit(number: number, steps: readonly TrackStep[]): void {
     const program = this.withSteps(number, steps);
     this.tryOut(program);
-    this.editor.edit(number, toBytes(program));
-    this.readAgain();
+    this.changes.replaceTrack(program);
   }
 
   /** Puts back the track that the ROM had when it was loaded, or all of them without a number. */
   public revert(number?: number): void {
-    this.editor.revert(number);
-    this.readAgain();
-  }
-
-  /** @internal The indices in `rom.files` of the files that have changed. */
-  public get changedFiles(): ReadonlySet<number> {
-    return this.editor.changedFiles;
+    this.changes.revertTracks(number);
   }
 
   /**
@@ -151,11 +138,6 @@ export class Tracks implements Iterable<Track> {
 
   public [Symbol.iterator](): Iterator<Track> {
     return this.tracks.values();
-  }
-
-  private readAgain(): void {
-    this.programs = byNumber(readPrograms(this.ctx));
-    this.update();
   }
 
   private withSteps(number: number, steps: readonly TrackStep[]): TrackProgram {
@@ -183,19 +165,6 @@ export class Tracks implements Iterable<Track> {
   }
 }
 
-const byNumber = (programs: readonly TrackProgram[]) =>
-  new Map(programs.map((program) => [program.number, program]));
-
-/** All bytes of a track that has instructions. */
-const toBytes = ({ channel, instructions }: TrackProgram) =>
-  Uint8Array.from([trackTypes.program, channel, ...writeInstructions(instructions)]);
-
-function toPlace(program: TrackProgram): TrackPlace {
-  const { number, address, instructions } = program;
-  const size = instructions.length ? toBytes(program).length : HEADER_SIZE + DEFERRED_SIZE;
-  return { number, address, size };
-}
-
 function followTrack(
   program: TrackProgram,
   known: ReadonlyMap<number, KnownSound>,
@@ -210,26 +179,4 @@ function followTrack(
   const playback = playTrack(instructions, channel, (soundAt) => find(soundAt).frameCount);
   const sounds = playback.sounds.map((sound) => ({ sound: find(sound.address).index, ...sound }));
   return new Track({ number, address, channel, deferredTrack, ...playback, sounds, isEdited });
-}
-
-const soundAddress = ({ operands }: Instruction) => toAddress(operands.slice(1, 4));
-
-function readPrograms(ctx: RomContext): TrackProgram[] {
-  return [...ctx.trackAddresses()].map(([number, address]) => {
-    const type = ctx.read(address, 1);
-    const channel = ctx.read(address + 1, 1);
-    const body = address + HEADER_SIZE;
-    const track = { number, address, channel, instructions: [] };
-    switch (type) {
-      case trackTypes.program:
-        return { ...track, instructions: readInstructions(ctx, body) };
-      case trackTypes.deferred:
-        return { ...track, deferredTrack: ctx.read(body, DEFERRED_SIZE) };
-      case trackTypes.deferredIndirect:
-        // Picks the track from a table while the game runs. No pinball game has such tracks.
-        return track;
-      default:
-        throw new DcsExplorerError("damaged", "A track has a type that doesn't exist.");
-    }
-  });
 }

@@ -11,8 +11,11 @@ export interface RomChecksum {
 export interface RomFile {
   /** The number in the name of the chip: 2 for U2 or S2, 3 for U3 or S3 and so on. */
   readonly chip: number;
-  /** Its place in the array that was given to `load()`, for example to find its file name. */
-  readonly inputIndex: number;
+  /**
+   * Its place in the array that was given to `load()`, for example to find its file name. Undefined
+   * for a ROM that `rom.expand()` has added.
+   */
+  readonly inputIndex: number | undefined;
   /** The size in bytes. */
   readonly size: number;
   readonly checksum: RomChecksum;
@@ -27,4 +30,9 @@ export function calculateChecksum(bytes: Uint8Array): number {
     odd += bytes[i + 1];
   }
   return ((even & 0xff) << 8) | (odd & 0xff);
+}
+
+export function compareChecksum(bytes: Uint8Array, stored: number): RomChecksum {
+  const calculated = calculateChecksum(bytes);
+  return { stored, calculated, isValid: stored === calculated };
 }

@@ -8,7 +8,8 @@
  * - `invalid-sound`: the samples or the settings for a new sound can't be used.
  * - `invalid-track`: the steps for a track can't be used.
  * - `no-room`: a new sound can't be made small enough for its place in the ROM, or there is no
- *   free space left for a longer track.
+ *   free space left for a longer track or a larger sound.
+ * - `invalid-size`: the game can't have a sound ROM of that size in that place.
  */
 export type DcsExplorerErrorCode =
   | "not-a-dcs-rom"
@@ -17,7 +18,8 @@ export type DcsExplorerErrorCode =
   | "damaged"
   | "invalid-sound"
   | "invalid-track"
-  | "no-room";
+  | "no-room"
+  | "invalid-size";
 
 /** An error that the library throws on purpose. */
 export class DcsExplorerError extends Error {
