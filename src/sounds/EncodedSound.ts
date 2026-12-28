@@ -12,6 +12,11 @@ export interface EncodeOptions extends EncodingSettings {
   readonly maxSize?: number;
 }
 
+export interface EncodeNewOptions extends EncodeOptions {
+  /** How loud the track will play the sound, from -128 to 127. Without it: 100. */
+  readonly level?: number;
+}
+
 /**
  * A new sound in the game's own format, ready for `rom.sounds.edit()`. The samples are what the
  * game will play, so this is what to listen to before changing anything.

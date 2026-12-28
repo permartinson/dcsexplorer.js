@@ -5,6 +5,7 @@ import { writeEntries } from "./catalog.js";
 import type { Catalog } from "./catalog.js";
 import { isSame } from "./chooseFiles.js";
 import { createFile } from "./expansion.js";
+import { isNewSound, nextNewSound } from "./newSounds.js";
 import type { FilePosition, RomContext } from "./RomContext.js";
 import { calculateChecksum } from "./RomFile.js";
 import { CHECKSUM_SIZE, noRoom, RomLayout } from "./RomLayout.js";
@@ -42,25 +43,37 @@ export class RomChanges {
     this.layout = this.layouts.arrange(this.edits);
   }
 
-  /** The new sounds, by the address of the old ones. */
+  /** The changed sounds, by the address of the old ones, and the added ones. */
   public get sounds(): Edits["sounds"] {
     return this.edits.sounds;
   }
 
-  /** The changed tracks, by their numbers. */
+  /** The changed and the added tracks, by their numbers. */
   public get tracks(): Edits["tracks"] {
     return this.edits.tracks;
   }
 
   /** All tracks as they are now, with the old addresses of the sounds. */
   public get currentPrograms(): Map<number, TrackProgram> {
-    return new Map(
-      [...this.programs].map(([number, original]) => {
-        const moved = this.layout.tracks.get(number);
-        const address = moved ? this.ctx.addressOf(moved) : original.address;
-        return [number, { ...(this.edits.tracks.get(number) ?? original), address }];
-      }),
+    const programs = [...new Map([...this.programs, ...this.edits.tracks]).values()];
+    return byNumber(
+      programs
+        .sort((a, b) => a.number - b.number)
+        .map((program) => {
+          const moved = this.layout.tracks.get(program.number);
+          return moved ? { ...program, address: this.ctx.addressOf(moved) } : program;
+        }),
     );
+  }
+
+  /** The addresses that the added sounds are called by, in the order they were added. */
+  public get newSounds(): number[] {
+    return [...this.edits.sounds.keys()].filter(isNewSound).sort((a, b) => a - b);
+  }
+
+  /** How many bytes the sounds of the game usually take for each frame. */
+  public get usualFrameSize(): number {
+    return this.layouts.usualFrameSize;
   }
 
   /** The indices of the files that aren't as they were when they were loaded. */
@@ -77,14 +90,16 @@ export class RomChanges {
     return this.changed.files;
   }
 
-  /** How many frames the sound had when the ROM was loaded. */
-  public loadedFrameCount(address: number): number {
+  /** How many frames the sound had when the ROM was loaded. Undefined if it has been added. */
+  public loadedFrameCount(address: number): number | undefined {
+    if (isNewSound(address)) return undefined;
     const { file, offset } = this.ctx.locate(address);
     return readFrameCount(this.loaded[file], offset);
   }
 
-  /** The most bytes for the sound where it was when the ROM was loaded. */
+  /** The most bytes for the sound where it was when the ROM was loaded, or where it was added. */
   public roomAt(address: number): number {
+    if (isNewSound(address)) return this.edits.sounds.get(address)?.length ?? 0;
     return this.layouts.roomAt(address);
   }
 
@@ -92,6 +107,16 @@ export class RomChanges {
   public largestRoomFor(address: number): number {
     if (this.edits.sounds.has(address)) return this.layouts.largestRoomFor(address, this.edits);
     return Math.max(this.roomAt(address), this.layout.spaces.largest(address) - CHECKSUM_SIZE);
+  }
+
+  /** The most bytes for one more sound. */
+  public get largestNewRoom(): number {
+    return this.largestRoomFor(nextNewSound(this.newSounds));
+  }
+
+  /** Adds a sound after the others. */
+  public addSound(bytes: Uint8Array): void {
+    this.replaceSound(nextNewSound(this.newSounds), bytes);
   }
 
   public replaceSound(address: number, bytes: Uint8Array): void {
@@ -109,19 +134,27 @@ export class RomChanges {
       this.revertTracks(number);
       return;
     }
-    this.write({ ...this.edits, tracks: new Map(this.edits.tracks).set(number, program) });
+    // The layout knows if it has moved
+    const placed = { ...program, address: original?.address ?? 0 };
+    this.write({ ...this.edits, tracks: new Map(this.edits.tracks).set(number, placed) });
   }
 
-  /** Puts back one of the sounds, or all of them without an address. */
+  /** Puts back one of the sounds, or all of them without an address. Those that are new stay. */
   public revertSounds(address?: number): void {
-    if (address !== undefined && !this.edits.sounds.has(address)) return;
-    this.write({ ...this.edits, sounds: without(this.edits.sounds, address) });
+    const { sounds } = this.edits;
+    const isOld = (it: number) => !isNewSound(it) && (address ?? it) === it;
+    if ([...sounds.keys()].some(isOld)) {
+      this.write({ ...this.edits, sounds: without(sounds, isOld) });
+    }
   }
 
-  /** Puts back one of the tracks, or all of them without a number. */
+  /** Puts back one of the tracks, or all of them without a number. Those that are new stay. */
   public revertTracks(number?: number): void {
-    if (number !== undefined && !this.edits.tracks.has(number)) return;
-    this.write({ ...this.edits, tracks: without(this.edits.tracks, number) });
+    const { tracks } = this.edits;
+    const isOld = (it: number) => this.programs.has(it) && (number ?? it) === it;
+    if ([...tracks.keys()].some(isOld)) {
+      this.write({ ...this.edits, tracks: without(tracks, isOld) });
+    }
   }
 
   /** Makes a file larger, or adds one after the last. */
@@ -196,21 +229,21 @@ export class RomChanges {
     const { ctx } = this;
     const put = ({ file, offset }: FilePosition, bytes: ArrayLike<number>) =>
       data[file].set(bytes, offset);
-    for (const [number, original] of this.programs) {
-      const edited = edits.tracks.get(number);
-      const program = edited ?? original;
-      if (!edited && !playedSounds(program).some((address) => moved.has(address))) continue;
+    for (const [number, program] of new Map([...this.programs, ...edits.tracks])) {
+      const isEdited = edits.tracks.has(number);
+      if (!isEdited && !playedSounds(program).some((address) => moved.has(address))) continue;
       const position = layout.tracks.get(number);
-      put(position ?? ctx.locate(original.address), toBytes(program, moved));
+      put(position ?? ctx.locate(program.address), toBytes(program, moved));
       if (position) put(ctx.trackPointer(number), toPointer(ctx.addressOf(position)));
     }
   }
 }
 
-function without<T>(edits: ReadonlyMap<number, T>, key: number | undefined): Map<number, T> {
-  const left = new Map(key === undefined ? [] : edits);
-  if (key !== undefined) left.delete(key);
-  return left;
+function without<T>(
+  edits: ReadonlyMap<number, T>,
+  isRemoved: (key: number) => boolean,
+): Map<number, T> {
+  return new Map([...edits].filter(([key]) => !isRemoved(key)));
 }
 
 /** Writes the sound and fills what is left. The last two bytes keep both sums of the file. */

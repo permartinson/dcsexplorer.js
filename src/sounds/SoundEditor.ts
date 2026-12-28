@@ -1,15 +1,18 @@
 import { DcsExplorerError } from "../DcsExplorerError.js";
 import { SAMPLES_PER_FRAME } from "../decoding/InverseTransform.js";
 import { readFrameCount } from "../decoding/decodeSound.js";
+import { DEFAULT_LEVEL } from "../decoding/level.js";
 import { encodeSound } from "../encoding/encodeSound.js";
 import { BAND_COUNT } from "../decoding/bands.js";
 import { framesFor, HIGHEST_FREQUENCY } from "../encoding/frequencies.js";
 import type { RomChanges } from "../rom/RomChanges.js";
 import type { RomContext } from "../rom/RomContext.js";
 import { EncodedSound } from "./EncodedSound.js";
-import type { EncodeOptions } from "./EncodedSound.js";
+import type { EncodeNewOptions, EncodeOptions } from "./EncodedSound.js";
 
 const LONGEST_SOUND = 0xffff;
+const LOWEST_LEVEL = -128;
+const HIGHEST_LEVEL = 127;
 
 /** The sound to replace. */
 export interface SoundPlace {
@@ -24,28 +27,51 @@ export class SoundEditor {
     private readonly changes: RomChanges,
   ) {}
 
-  public encode(
-    place: SoundPlace,
-    samples: Int16Array,
-    { maxSize, ...settings }: EncodeOptions,
-  ): EncodedSound {
-    const { address, level } = place;
-    checkSettings({ maxSize, ...settings });
-    const wanted = this.withoutFadeOut(address, samples);
-    if (wanted.length === 0 || framesFor(wanted.length) > LONGEST_SOUND) {
-      throw new DcsExplorerError("invalid-sound", "The sound is empty or too long.");
-    }
+  public encode(place: SoundPlace, samples: Int16Array, options: EncodeOptions): EncodedSound {
+    const { address } = place;
+    const { maxSize } = options;
+    checkSettings(options);
     // It only gets larger than the old one when it is asked to, because it has to move then
     const size =
       maxSize === undefined
         ? this.changes.roomAt(address)
         : Math.min(maxSize, this.changes.largestRoomFor(address));
+    return this.encodeFor(place, this.withoutFadeOut(address, samples), {
+      ...options,
+      maxSize: size,
+    });
+  }
+
+  public encodeNew(
+    samples: Int16Array,
+    { level = DEFAULT_LEVEL, ...options }: EncodeNewOptions,
+  ): EncodedSound {
+    checkSettings(options);
+    if (!Number.isInteger(level) || level < LOWEST_LEVEL || level > HIGHEST_LEVEL) {
+      throw new DcsExplorerError("invalid-sound", "The level of the sound can't be used.");
+    }
+    const usual = Math.ceil(framesFor(samples.length) * this.changes.usualFrameSize);
+    const maxSize = Math.min(options.maxSize ?? usual, this.changes.largestNewRoom);
+    return this.encodeFor({ address: 0, level }, samples, { ...options, maxSize });
+  }
+
+  private encodeFor(
+    { address, level }: SoundPlace,
+    samples: Int16Array,
+    { maxSize, ...settings }: EncodeOptions & { readonly maxSize: number },
+  ): EncodedSound {
+    if (samples.length === 0 || framesFor(samples.length) > LONGEST_SOUND) {
+      throw new DcsExplorerError("invalid-sound", "The sound is empty or too long.");
+    }
     const { format } = this.ctx.catalog;
     const startsAtOdd = address % 2 === 1;
-    const request = { samples: wanted, level, maxSize: size, settings, format, startsAtOdd };
+    const request = { samples, level, maxSize, settings, format, startsAtOdd };
     const result = encodeSound(request);
     if (!result) {
-      throw new DcsExplorerError("no-room", `The sound can't be made as small as ${size} bytes.`);
+      throw new DcsExplorerError(
+        "no-room",
+        `The sound can't be made as small as ${maxSize} bytes.`,
+      );
     }
     return new EncodedSound({ ...result, address, level });
   }
@@ -62,7 +88,7 @@ export class SoundEditor {
       this.changes.loadedFrameCount(address),
     ];
     const isExported = frameCounts.some(
-      (count) => samples.length === (count + 1) * SAMPLES_PER_FRAME,
+      (count) => count !== undefined && samples.length === (count + 1) * SAMPLES_PER_FRAME,
     );
     const end = samples.length - SAMPLES_PER_FRAME;
     const fadeOut = samples.subarray(end + SAMPLES_PER_FRAME / 2);

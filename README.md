@@ -90,17 +90,17 @@ for (const { inputIndex, bytes } of rom.changedFiles) writeFileSync(`new-${input
 
 ### `rom.sounds`
 
-The ROM has no list of sounds and no names for them. These are the sounds that the tracks play, in the order of their addresses.
+The ROM has no list of sounds and no names for them. These are the sounds that the tracks play, in the order of their addresses, and then those that you have added.
 
 - `rom.sounds.count`: the number of sounds.
 - `rom.sounds.get(index, options?)`: decodes the sound and returns a `DcsSound`, or `null` if there is none or it is damaged. It is decoded as loud as the first track plays it. `{ level }` gives another level, from -128 to 127. `rom.sounds` can also be used in a `for...of` loop.
 - `rom.sounds.info(index)`: where the sound is, without decoding it to samples, or `null` if there is none:
-  - `address`: the address it had when the ROM was loaded, the way the ROM's own pointers are written. It stays the same if the sound moves, so it can be used as a name. `formatAddress(address)` gives it as text, for example `12B4EC`.
+  - `address`: the address it had when the ROM was loaded, the way the ROM's own pointers are written. It stays the same if the sound moves, so it can be used as a name. A sound that you have added has a number that is too high for the ROM, from 0x1000000, until the files are saved and loaded again. `formatAddress(address)` gives it as text, for example `12B4EC`.
   - `file` and `offset`: where it is now, as the index in `rom.files` and the position in that file.
   - `size`: how many bytes it takes in the ROM, or `undefined` if it is damaged.
   - `room`: how many bytes a new sound can take there. It stays the same when the sound is changed.
   - `largestRoom`: how many bytes a new sound can take if it moves to free space. It gets less when other changes use the space, and more after `rom.expand()`.
-  - `isEdited`: `true` after `edit()`, until `revert()`.
+  - `isEdited`: `true` after `edit()`, until `revert()`, and for an added sound.
   - `frameCount` and `duration`: its length in frames of 7.68 ms, and in seconds.
   - `level`: how loud the first track plays it.
   - `tracks`: the numbers of the tracks that play it.
@@ -108,7 +108,10 @@ The ROM has no list of sounds and no names for them. These are the sounds that t
 
 - `rom.sounds.encode(index, samples, options?)`: makes a new sound for the place of the sound at the index and returns an `EncodedSound`. Nothing in the ROM changes. See [Replacing sounds](#replacing-sounds).
 - `rom.sounds.edit(index, sound)`: replaces the sound with an `EncodedSound`, for all tracks that play it.
-- `rom.sounds.revert(index?)`: puts back the sound that the ROM had when it was loaded, or all of them without an index.
+- `rom.sounds.revert(index?)`: puts back the sound that the ROM had when it was loaded, or all of them without an index. Added sounds stay until `rom.revert()`.
+- `rom.sounds.encodeNew(samples, options?)`: makes a sound for `add()`. It has the same options as `encode()`, and `level`, which is how loud the track will play it. Without `level` it is 100, and without `maxSize` the sound gets as many bytes for each second as the game's own sounds usually have. See [Adding sounds](#adding-sounds).
+- `rom.sounds.add(sound)`: adds an `EncodedSound` and returns its index. It is after all the others, so they keep theirs.
+- `rom.sounds.largestNewRoom`: the most bytes that an added sound can take.
 
 ### `DcsSound`
 
@@ -131,7 +134,9 @@ The game asks the sound board for a track by its number. A track is a small prog
 - `rom.tracks.mix(number, steps?)`: plays the whole track and returns a `MixedTrack`, or `null` if there is no such track, if it plays nothing or if a sound is damaged. All its sounds, and the tracks that it starts, are mixed together with the levels and fades that the track has, exactly as in the sound board. A part that repeats is played once. With `steps` it plays them instead, so that you can listen before you change the track.
 - `rom.tracks.steps(number)`: what the track does, step by step, or `null` if there is no such track or if it only asks for another one. See [Changing tracks](#changing-tracks).
 - `rom.tracks.edit(number, steps)`: replaces everything that the track does.
-- `rom.tracks.revert(number?)`: puts back the track that the ROM had when it was loaded, or all of them without a number.
+- `rom.tracks.add(steps, { channel, number? })`: adds a track and returns its number. Without `number` it gets the first unused one.
+- `rom.tracks.unusedNumbers`: the numbers that a new track can have.
+- `rom.tracks.revert(number?)`: puts back the track that the ROM had when it was loaded, or all of them without a number. Added tracks stay until `rom.revert()`.
 - `rom.tracks.toText()`: all tracks as text.
 
 ### `MixedTrack`
@@ -148,7 +153,7 @@ The game asks the sound board for a track by its number. A track is a small prog
 - `track.events`: where the track starts other tracks. `start-track` starts `track`. `start-deferred` is a place in the music where a track that the game has asked for can take over.
 - `track.deferredTrack`: some tracks do nothing but ask for another one, which starts at the next `start-deferred`. This is its number, otherwise `undefined`.
 - `track.frameCount` and `track.duration`: the length, one time through the loop.
-- `track.isEdited`: `true` after `rom.tracks.edit()`, until `revert()`.
+- `track.isEdited`: `true` after `rom.tracks.edit()`, until `revert()`, and for an added track.
 - `track.toText()`: the track as text. Times are in seconds:
 
 ```
@@ -199,6 +204,25 @@ const { room, duration, largestRoom } = rom.sounds.info(5);
 const wanted = Math.ceil((room * samples.length) / SAMPLE_RATE / duration);
 if (wanted <= largestRoom) rom.sounds.edit(5, rom.sounds.encode(5, samples, { maxSize: wanted }));
 ```
+
+### Adding sounds
+
+A sound can be added without replacing another one. It needs a track that plays it, and the game program has to ask for the number of that track. This library doesn't change the game program.
+
+```javascript
+const sound = rom.sounds.add(rom.sounds.encodeNew(samples, { level: 108 }));
+const { frameCount } = rom.sounds.info(sound);
+const steps = [
+  { frame: 0, type: "set-level", channel: 2, level: 108 },
+  { frame: 0, type: "play", sound, channel: 2, repeats: 1 },
+  { frame: frameCount, type: "end" },
+];
+const number = rom.tracks.add(steps, { channel: 2 });
+```
+
+The channel decides what the new track stops. It is often best to start with the steps of a track of the same kind, from `rom.tracks.steps()`, and to change its sound. Then the new track also lowers the music in the same way.
+
+The number of a new track must be less than the length of the game's own list, which most games have many unused numbers in. The six tested games have between 597 and 2,667.
 
 ### Larger and more sound ROMs
 

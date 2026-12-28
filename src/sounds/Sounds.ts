@@ -6,7 +6,7 @@ import type { RomContext } from "../rom/RomContext.js";
 import { FRAME_SECONDS } from "../time.js";
 import type { Tracks } from "../tracks/Tracks.js";
 import { DcsSound } from "./DcsSound.js";
-import type { EncodedSound, EncodeOptions } from "./EncodedSound.js";
+import type { EncodedSound, EncodeNewOptions, EncodeOptions } from "./EncodedSound.js";
 import { SoundEditor } from "./SoundEditor.js";
 
 export interface SoundOptions {
@@ -19,6 +19,8 @@ export interface SoundInfo {
   /**
    * The address that the sound had when the ROM was loaded, the way the ROM's own pointers are
    * written. It stays the same when a larger sound moves, so it can be used as a name.
+   * A sound that has been added has a number that is too high for the ROM, from 0x1000000. After the
+   * files are saved and loaded again it has a real address, as the others.
    */
   readonly address: number;
   /** The index in `rom.files` of the file that holds it. */
@@ -30,7 +32,7 @@ export interface SoundInfo {
   /**
    * How many bytes a new sound can take without moving, or undefined if the sound is damaged. It is
    * a little less than what the sound took from the start, and it stays the same when the sound is
-   * changed.
+   * changed. For a sound that has been added it is what the sound takes.
    */
   readonly room: number | undefined;
   /**
@@ -38,7 +40,7 @@ export interface SoundInfo {
    * damaged. It gets less when other changes use the space, and more after `rom.expand()`.
    */
   readonly largestRoom: number | undefined;
-  /** True after `edit()`, until `revert()`. */
+  /** True after `edit()`, until `revert()`, and for a sound that has been added. */
   readonly isEdited: boolean;
   /** The length in frames of 7.68 ms. */
   readonly frameCount: number;
@@ -59,11 +61,10 @@ interface SoundUse {
 }
 
 /**
- * The sounds that the tracks play, in the order of their addresses. The ROM has no list of sounds
- * and no names for them.
+ * The sounds that the tracks play, in the order of their addresses, and then those that have been
+ * added. The ROM has no list of sounds and no names for them.
  */
 export class Sounds implements Iterable<DcsSound | null> {
-  private readonly addresses: readonly number[];
   private readonly editor: SoundEditor;
   private uses: ReadonlyMap<number, SoundUse> | undefined;
   /** The `ctx.revision` that `uses` was made for. */
@@ -74,8 +75,11 @@ export class Sounds implements Iterable<DcsSound | null> {
     private readonly changes: RomChanges,
     private readonly tracks: Tracks,
   ) {
-    this.addresses = tracks.soundAddresses;
     this.editor = new SoundEditor(ctx, changes);
+  }
+
+  private get addresses(): readonly number[] {
+    return this.tracks.soundAddresses;
   }
 
   public get count(): number {
@@ -141,8 +145,33 @@ export class Sounds implements Iterable<DcsSound | null> {
   }
 
   /**
-   * Puts back the sound that the ROM had when it was loaded, or all of them without an index. Throws,
-   * and changes nothing, if another sound has moved to its place and there is no other place for it.
+   * Makes a sound for `add()`, without changing the ROM. It works as `encode()`, but `level` is the
+   * one that the track will play it at. Without `maxSize` it gets as many bytes for each second as the
+   * sounds in the game usually have, if there is room.
+   */
+  public encodeNew(samples: Int16Array, options: EncodeNewOptions = {}): EncodedSound {
+    return this.editor.encodeNew(samples, options);
+  }
+
+  /**
+   * Adds a sound to free space, and returns its index, which is always after the others. A track has
+   * to play it: change one with `rom.tracks.edit()`, or add one with `rom.tracks.add()`. Throws, and
+   * changes nothing, if there isn't room.
+   */
+  public add(sound: EncodedSound): number {
+    this.changes.addSound(sound.bytes);
+    return this.count - 1;
+  }
+
+  /** The most bytes that a sound can take that is added with `add()`. */
+  public get largestNewRoom(): number {
+    return Math.max(0, this.changes.largestNewRoom);
+  }
+
+  /**
+   * Puts back the sound that the ROM had when it was loaded, or all of them without an index. Those
+   * that have been added stay, until `rom.revert()`. Throws, and changes nothing, if another sound has
+   * moved to its place and there is no other place for it.
    */
   public revert(index?: number): void {
     if (index === undefined) this.changes.revertSounds();

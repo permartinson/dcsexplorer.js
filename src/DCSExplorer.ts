@@ -17,7 +17,7 @@ export type { RomChecksum, RomFile } from "./rom/RomFile.js";
 export { DcsSound } from "./sounds/DcsSound.js";
 export type { DcsSoundData, WavOptions } from "./sounds/DcsSound.js";
 export { EncodedSound } from "./sounds/EncodedSound.js";
-export type { EncodedSoundData, EncodeOptions } from "./sounds/EncodedSound.js";
+export type { EncodedSoundData, EncodeNewOptions, EncodeOptions } from "./sounds/EncodedSound.js";
 export type { SampleRange } from "./sounds/wav.js";
 export type { SoundInfo, SoundOptions, Sounds } from "./sounds/Sounds.js";
 export { FRAME_SECONDS, SAMPLE_RATE } from "./time.js";
@@ -36,7 +36,7 @@ export type {
   TrackStep,
 } from "./tracks/steps.js";
 export type { Track, TrackSound } from "./tracks/Track.js";
-export type { Tracks } from "./tracks/Tracks.js";
+export type { NewTrackOptions, Tracks } from "./tracks/Tracks.js";
 
 export class DCSExplorer {
   private constructor() {}

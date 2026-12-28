@@ -5,6 +5,7 @@ import type { RomContext } from "../rom/RomContext.js";
 import { CHANNEL_COUNT } from "../mixing/Mixer.js";
 import { mixTrack } from "../mixing/mixTrack.js";
 import type { MixedTrack } from "../mixing/MixedTrack.js";
+import type { Instruction } from "./instructions.js";
 import { playTrack } from "./playTrack.js";
 import { soundAddress } from "./programs.js";
 import type { TrackProgram } from "./programs.js";
@@ -24,6 +25,16 @@ interface FollowedTracks {
   readonly tracks: ReadonlyMap<number, Track>;
 }
 
+export interface NewTrackOptions {
+  /**
+   * The channel that the track runs on, from 0. A new track on the same channel stops it, so a track
+   * for speech should have the same one as the game's own speech.
+   */
+  readonly channel: number;
+  /** One of `rom.tracks.unusedNumbers`. Without it: the first of them. */
+  readonly number?: number;
+}
+
 /** The tracks of the game, by the numbers that the game asks for them with. */
 export class Tracks implements Iterable<Track> {
   private known: FollowedTracks;
@@ -31,10 +42,15 @@ export class Tracks implements Iterable<Track> {
   constructor(
     private readonly ctx: RomContext,
     private readonly changes: RomChanges,
-    /** @internal The address of every sound that a track plays, in order. */
-    public readonly soundAddresses: readonly number[],
+    /** The address of every sound that a track played when the ROM was loaded, in order. */
+    private readonly loadedSounds: readonly number[],
   ) {
     this.known = this.followTracks();
+  }
+
+  /** @internal The address of every sound: those that were loaded, and then the new ones. */
+  public get soundAddresses(): readonly number[] {
+    return [...this.loadedSounds, ...this.changes.newSounds];
   }
 
   /** Follows the tracks again after a change, since a sound can have got another length. */
@@ -82,6 +98,12 @@ export class Tracks implements Iterable<Track> {
     return [...this.tracks.keys()];
   }
 
+  /** The numbers that no track has, and that a new one can get with `add()`. */
+  public get unusedNumbers(): number[] {
+    const { trackCount } = this.ctx.catalog;
+    return Array.from({ length: trackCount }, (_, i) => i).filter((it) => !this.tracks.has(it));
+  }
+
   /**
    * The track with the number, or null if there is none. With steps it is as it would be after
    * `edit()` with them, and nothing in the ROM changes.
@@ -98,7 +120,8 @@ export class Tracks implements Iterable<Track> {
   public steps(number: number): TrackStep[] | null {
     const program = this.programs.get(number);
     if (!program?.instructions.length) return null;
-    return toSteps(program.instructions, (step) => this.soundAddresses.indexOf(soundAddress(step)));
+    const { soundAddresses } = this;
+    return toSteps(program.instructions, (step) => soundAddresses.indexOf(soundAddress(step)));
   }
 
   /**
@@ -112,7 +135,33 @@ export class Tracks implements Iterable<Track> {
     this.changes.replaceTrack(program);
   }
 
-  /** Puts back the track that the ROM had when it was loaded, or all of them without a number. */
+  /**
+   * Adds a track, and returns its number. Nothing happens in the game until its program asks for the
+   * number. Throws, and changes nothing, if the steps or options can't be used or don't fit.
+   */
+  public add(steps: readonly TrackStep[], { channel, number }: NewTrackOptions): number {
+    const { unusedNumbers } = this;
+    const chosen = number ?? unusedNumbers[0];
+    if (chosen === undefined) {
+      throw new DcsExplorerError("no-room", "All track numbers in the game are used.");
+    }
+    if (!unusedNumbers.includes(chosen)) {
+      throw new DcsExplorerError("invalid-track", "A new track can't have that number.");
+    }
+    if (!Number.isInteger(channel) || channel < 0 || channel >= CHANNEL_COUNT) {
+      throw new DcsExplorerError("invalid-track", "A new track can't have that channel.");
+    }
+    const instructions = this.toInstructions(steps, chosen);
+    const program = { number: chosen, address: 0, channel, instructions };
+    this.tryOut(program);
+    this.changes.replaceTrack(program);
+    return chosen;
+  }
+
+  /**
+   * Puts back the track that the ROM had when it was loaded, or all of them without a number. Those
+   * that are new stay, until `rom.revert()`.
+   */
   public revert(number?: number): void {
     this.changes.revertTracks(number);
   }
@@ -145,13 +194,17 @@ export class Tracks implements Iterable<Track> {
     if (!program?.instructions.length) {
       throw new DcsExplorerError("invalid-track", "There is no track with steps at the number.");
     }
-    const instructions = toInstructions(steps, {
+    return { ...program, instructions: this.toInstructions(steps, number) };
+  }
+
+  /** The number is the one of the track that the steps are for. It can start itself. */
+  private toInstructions(steps: readonly TrackStep[], number: number): Instruction[] {
+    return toInstructions(steps, {
       soundAddresses: this.soundAddresses,
       channelCount: CHANNEL_COUNT,
       format: this.ctx.catalog.format,
-      hasTrack: (other) => this.programs.has(other),
+      hasTrack: (other) => other === number || this.programs.has(other),
     });
-    return { ...program, instructions };
   }
 
   /** Follows a changed track. One that never ends is the fault of the steps, not of the ROM. */

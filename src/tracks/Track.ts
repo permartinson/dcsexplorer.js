@@ -51,7 +51,7 @@ export class Track implements TrackData {
   public readonly loop: FrameRange | undefined;
   /** The length in frames, one time through the loop. */
   public readonly frameCount: number;
-  /** True after `rom.tracks.edit()`, until `revert()`. */
+  /** True after `rom.tracks.edit()`, until `revert()`, and for a track that has been added. */
   public readonly isEdited: boolean;
 
   constructor(data: TrackData) {

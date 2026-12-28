@@ -1,7 +1,8 @@
-import { measureSound } from "../decoding/decodeSound.js";
+import { measureSound, readFrameCount } from "../decoding/decodeSound.js";
 import { DcsExplorerError } from "../DcsExplorerError.js";
 import { sizeOf } from "../tracks/programs.js";
 import type { TrackProgram } from "../tracks/programs.js";
+import { isNewSound } from "./newSounds.js";
 import type { FilePosition, RomContext } from "./RomContext.js";
 import { FILE_END_SIZE, findSpaceAtEnd, Spaces } from "./Spaces.js";
 import type { Space } from "./Spaces.js";
@@ -13,8 +14,12 @@ export const FIRST_FREE = 16;
 
 /** Everything that is changed, compared with the files as they were loaded. */
 export interface Edits {
-  /** The new sounds, by the address of the old ones. The last one that was changed is last. */
+  /**
+   * The changed sounds, by the address of the old ones, and the added ones. The last one that was
+   * changed is last.
+   */
   readonly sounds: ReadonlyMap<number, Uint8Array>;
+  /** The changed and the added tracks. */
   readonly tracks: ReadonlyMap<number, TrackProgram>;
   /** The size of every file. There can be more files than were loaded. */
   readonly sizes: readonly number[];
@@ -65,6 +70,16 @@ export class RomLayout {
   public sizeOfSound(address: number): number | undefined {
     if (!this.soundSizes.has(address)) this.soundSizes.set(address, this.measure(address));
     return this.soundSizes.get(address);
+  }
+
+  /** How many bytes most sounds took for each frame when the ROM was loaded: the median. */
+  public get usualFrameSize(): number {
+    const sizes = this.soundAddresses.flatMap((address) => {
+      const { file, offset } = this.ctx.locate(address);
+      const size = this.sizeOfSound(address);
+      return size === undefined ? [] : [size / readFrameCount(this.loaded[file], offset)];
+    });
+    return sizes.sort((a, b) => a - b)[sizes.length >> 1] ?? 0;
   }
 
   /** The most bytes that a new sound can take if it doesn't move. */
@@ -118,17 +133,24 @@ export class RomLayout {
   /** The place of a sound that moves can be used by the sounds that come after it. */
   private arrangeSounds(edited: Edits["sounds"], spaces: Spaces): Map<number, SoundRegion> {
     const regions = new Map<number, SoundRegion>();
+    const takeFor = (address: number, size: number): SoundRegion => {
+      const position = spaces.take({ size, oldAddress: address });
+      if (!position) throw noRoom("There isn't enough free space in the ROM for the sound.");
+      return { ...position, size };
+    };
     for (const [address, bytes] of edited) {
+      const size = bytes.length + CHECKSUM_SIZE;
+      if (isNewSound(address)) {
+        regions.set(address, takeFor(address, size));
+        continue;
+      }
       const { file, offset } = this.ctx.locate(address);
       const oldSize = this.sizeOfSound(address) ?? 0;
-      const size = bytes.length + CHECKSUM_SIZE;
       if (size <= oldSize) {
         regions.set(address, { file, offset, size: oldSize });
         continue;
       }
-      const position = spaces.take({ size, oldAddress: address });
-      if (!position) throw noRoom("There isn't enough free space in the ROM for the sound.");
-      regions.set(address, { ...position, size });
+      regions.set(address, takeFor(address, size));
       const isAlone = this.alone.get(address) ?? this.isAlone(address, oldSize);
       this.alone.set(address, isAlone);
       if (isAlone) {
