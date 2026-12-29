@@ -15,9 +15,9 @@ DCSExplorer.js is an independent project. It is not affiliated with, endorsed by
 
 ## Games
 
-The library reads all games with DCS sound. It is tested with World Cup Soccer, The Flintstones, Corvette, Jack\*Bot, Junk Yard, Medieval Madness (1.0 and 0.20), Cactus Canyon and Star Trek: The Next Generation. Others should work, but haven't been tried.
+The library reads all games with DCS sound. It is tested with 32 of them, from Indiana Jones and Judge Dredd to Cactus Canyon. Every sound and every mixed track gives the same samples as in the original DCSExplorer, and changed ROMs were played with the games' own sound programs in an emulator. The tests that come with the library use eight sets of ROMs.
 
-Indiana Jones, Judge Dredd and Star Trek: The Next Generation, from 1993, have older formats. Everything works with them too, but a new sound needs 10 to 30 percent more bytes for the same quality. Indiana Jones is only tested with its first sound ROM (U2), and Judge Dredd with two of its eight (U5 and U9). What is in them gives the same samples as in the original DCSExplorer, and replaced sounds were played with the program of Indiana Jones in an emulator.
+Indiana Jones, Judge Dredd and Star Trek: The Next Generation, from 1993, have older formats. Everything works with them too, but a new sound needs 10 to 30 percent more bytes for the same quality.
 
 Games from before that don't have DCS sound.
 
