@@ -109,9 +109,9 @@ export class RomChanges {
     return Math.max(this.roomAt(address), this.layout.spaces.largest(address) - CHECKSUM_SIZE);
   }
 
-  /** The most bytes for one more sound. */
+  /** The most bytes for one more sound, and a track that plays it. */
   public get largestNewRoom(): number {
-    return this.largestRoomFor(nextNewSound(this.newSounds));
+    return this.layouts.largestNewRoom(nextNewSound(this.newSounds), this.edits);
   }
 
   /** Adds a sound after the others. */

@@ -11,6 +11,8 @@ import type { Space } from "./Spaces.js";
 export const CHECKSUM_SIZE = 2;
 /** A new file starts with its name, as the others do. */
 export const FIRST_FREE = 16;
+/** Enough for a track that plays one sound, and lowers and raises the music around it. */
+const NEW_TRACK_SIZE = 64;
 
 /** Everything that is changed, compared with the files as they were loaded. */
 export interface Edits {
@@ -95,10 +97,25 @@ export class RomLayout {
     return Math.max(this.roomAt(address), spaces.largest(address) - CHECKSUM_SIZE);
   }
 
-  /** Finds a place for everything, or throws if there isn't room. */
-  public arrange(edits: Edits): Layout {
+  /** The most bytes for one more sound, when a new track that plays it also gets a place. */
+  public largestNewRoom(address: number, edits: Edits): number {
+    try {
+      const { spaces } = this.arrange(edits, NEW_TRACK_SIZE);
+      return Math.max(0, spaces.largest(address) - CHECKSUM_SIZE);
+    } catch (error) {
+      if (error instanceof DcsExplorerError && error.code === "no-room") return 0;
+      throw error;
+    }
+  }
+
+  /**
+   * Finds a place for everything, or throws if there isn't room. `sizeOfNewTrack` is for a track
+   * that will be added later.
+   */
+  public arrange(edits: Edits, sizeOfNewTrack = 0): Layout {
     const spaces = new Spaces(this.findSpaces(edits.sizes));
     const tracks = this.arrangeTracks(edits.tracks, spaces);
+    if (sizeOfNewTrack > 0) takeForTrack(spaces, sizeOfNewTrack);
     const balance = edits.sizes.map((_, file) => spaces.take({ size: CHECKSUM_SIZE, file }));
     // A moved sound changes the first file, and one that is larger or new is changed too. So a
     // sound that goes there leaves the other files as they are.
@@ -123,9 +140,7 @@ export class RomLayout {
       const size = sizeOf(program);
       const original = this.programs.get(number);
       if (original && size <= sizeOf(original) && !this.sharing.has(number)) continue;
-      const position = spaces.take({ size, spare: CHECKSUM_SIZE });
-      if (!position) throw noRoom("There isn't enough free space in the ROM for the track.");
-      moved.set(number, position);
+      moved.set(number, takeForTrack(spaces, size));
     }
     return moved;
   }
@@ -135,7 +150,7 @@ export class RomLayout {
     const regions = new Map<number, SoundRegion>();
     const takeFor = (address: number, size: number): SoundRegion => {
       const position = spaces.take({ size, oldAddress: address });
-      if (!position) throw noRoom("There isn't enough free space in the ROM for the sound.");
+      if (!position) throw noRoom(FULL);
       return { ...position, size };
     };
     for (const [address, bytes] of edited) {
@@ -182,6 +197,16 @@ export class RomLayout {
       throw error;
     }
   }
+}
+
+/** All changes are placed again every time, so the last one isn't always the one without a place. */
+const FULL =
+  "There isn't enough free space in the ROM. All sounds and tracks that are new, or larger than before, share it.";
+
+function takeForTrack(spaces: Spaces, size: number): FilePosition {
+  const position = spaces.take({ size, spare: CHECKSUM_SIZE });
+  if (!position) throw noRoom(FULL);
+  return position;
 }
 
 export const noRoom = (message: string) => new DcsExplorerError("no-room", message);

@@ -163,9 +163,12 @@ export class Sounds implements Iterable<DcsSound | null> {
     return this.count - 1;
   }
 
-  /** The most bytes that a sound can take that is added with `add()`. */
+  /**
+   * The most bytes that a sound can take that is added with `add()`, when there is also room for a
+   * small new track that plays it.
+   */
   public get largestNewRoom(): number {
-    return Math.max(0, this.changes.largestNewRoom);
+    return this.changes.largestNewRoom;
   }
 
   /**

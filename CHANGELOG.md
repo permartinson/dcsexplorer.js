@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - No Fear and Congo are read right when the first sound ROM (U2 or S2) comes before the others in the list. The library also used it as U6 or S4, since it has the same checksum, and 46 sounds were wrong. Nothing showed that something was wrong.
 - A damaged or changed sound ROM is found in Cactus Canyon, Cirqus Voltaire, Congo and Ticket Tac Toe too. They have another kind of label, and the file was said to be missing.
 - Track 000F in NBA Fastbreak can be changed. It starts a track that doesn't exist, so even its own steps weren't accepted.
+- `rom.sounds.largestNewRoom` leaves 64 bytes for the track that plays the new sound. A sound that took all of it left no room for a track. The message for `no-room` no longer blames the sound when it is the track that doesn't fit.
 
 ## [0.9.0] - 2026-12-28
 

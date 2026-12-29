@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { DCSExplorer, DcsExplorerError } from "../src/DCSExplorer.js";
+import { DCSExplorer, DcsExplorerError, EncodedSound } from "../src/DCSExplorer.js";
 import type { Rom, TrackStep } from "../src/DCSExplorer.js";
 import {
   balance,
@@ -115,6 +115,33 @@ describe("a new sound", () => {
     expect(all.size).toBeLessThanOrEqual(rom.sounds.largestNewRoom);
     rom.sounds.add(rom.sounds.encodeNew(samples, { maxSize: 5000 }));
     expect(rom.sounds.largestNewRoom).toBeLessThan(FREE_SIZE - 2500);
+  });
+
+  test("leaves room for its track when it is as large as it can be", () => {
+    const rom = load();
+    const { largestNewRoom } = rom.sounds;
+    const bytes = new Uint8Array(largestNewRoom);
+    const add = (size: number) => {
+      const data = { samples: new Int16Array(), address: 0, level: 90, highCut: 0 };
+      return rom.sounds.add(new EncodedSound({ ...data, bytes: bytes.slice(0, size) }));
+    };
+    const sound = add(largestNewRoom);
+    const steps: TrackStep[] = [
+      { type: "lower-level", frame: 0, channel: 0, level: 20, fade: 10 },
+      ...stepsFor(sound).slice(0, 2),
+      { type: "raise-level", frame: 90, channel: 0, level: 20, fade: 10 },
+      { type: "end", frame: 100 },
+    ];
+    rom.tracks.add(steps, { channel: 1 });
+    expect(areValid(reload(rom))).toBe(true);
+    expect(rom.sounds.largestNewRoom).toBe(0);
+    const louder = Array<TrackStep>(10).fill(steps[1]);
+    expect(() => rom.tracks.add([...louder, ...steps], { channel: 1 })).toThrow(/share/);
+
+    rom.revert();
+    const small = add(1000);
+    expect(rom.sounds.largestNewRoom).toBe(largestNewRoom - 1002);
+    expect(small).toBe(sound);
   });
 
   test("must have samples, a level and room", () => {

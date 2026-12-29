@@ -111,7 +111,7 @@ The ROM has no list of sounds and no names for them. These are the sounds that t
 - `rom.sounds.revert(index?)`: puts back the sound that the ROM had when it was loaded, or all of them without an index. Added sounds stay until `rom.revert()`.
 - `rom.sounds.encodeNew(samples, options?)`: makes a sound for `add()`. It has the same options as `encode()`, and `level`, which is how loud the track will play it. Without `level` it is 100, and without `maxSize` the sound gets as many bytes for each second as the game's own sounds usually have. See [Adding sounds](#adding-sounds).
 - `rom.sounds.add(sound)`: adds an `EncodedSound` and returns its index. It is after all the others, so they keep theirs.
-- `rom.sounds.largestNewRoom`: the most bytes that an added sound can take.
+- `rom.sounds.largestNewRoom`: the most bytes that an added sound can take. 64 bytes are left for a new track that plays it. Tracks and sounds share the same free space.
 
 ### `DcsSound`
 
