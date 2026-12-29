@@ -144,6 +144,7 @@ The game asks the sound board for a track by its number. A track is a small prog
 
 - `track.number`, `track.samples` (an `Int16Array` with one channel), `track.sampleRate` (31250) and `track.duration` in seconds.
 - `track.loop`: `start` and `end` of the samples that repeat, or `undefined`. Playing from `start` again after the sample before `end` gives no click. After the end the samples fade out, in at most two frames.
+- `track.isCut`: `true` if the track goes on for more than ten minutes without repeating. The rest is left out.
 - `track.toWav()`: a complete WAV file as a `Uint8Array`: mono, 16 bits, with loop points if the track repeats.
 
 ### `Track`

@@ -6,6 +6,7 @@ export interface MixedTrackData {
   readonly number: number;
   readonly samples: Int16Array;
   readonly loop: SampleRange | undefined;
+  readonly isCut?: boolean;
 }
 
 /** A whole track as one sound: mono, 31,250 samples per second. */
@@ -20,12 +21,18 @@ export class MixedTrack {
    * the samples fade out.
    */
   public readonly loop: SampleRange | undefined;
+  /**
+   * True if the track goes on for more than ten minutes without repeating. The rest is left out, so
+   * the samples end in the middle of something.
+   */
+  public readonly isCut: boolean;
   public readonly sampleRate = SAMPLE_RATE;
 
-  constructor({ number, samples, loop }: MixedTrackData) {
+  constructor({ number, samples, loop, isCut = false }: MixedTrackData) {
     this.number = number;
     this.samples = samples;
     this.loop = loop;
+    this.isCut = isCut;
   }
 
   /** The length in seconds, one time through the loop. */

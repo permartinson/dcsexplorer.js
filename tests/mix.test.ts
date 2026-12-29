@@ -56,6 +56,16 @@ describe("mixed tracks", () => {
     expect(track?.samples).toHaveLength((10 + 100 + 1) * FRAME);
   });
 
+  test("tell if they are cut after ten minutes", () => {
+    const afterAlmostSix = () => play(SHORT_SOUND, { after: 45_000 });
+    const long = mix(program(afterAlmostSix(), end({ after: 100 })));
+    expect([long?.isCut, long?.duration]).toEqual([false, 45_101 * 0.00768]);
+    const longer = mix(program(afterAlmostSix(), afterAlmostSix(), end({ after: 100 })));
+    expect([longer?.isCut, longer?.duration]).toEqual([true, 600]);
+    const repeated = mix(program(play(SHORT_SOUND, { repeats: 0 }), waitForever()));
+    expect(repeated?.isCut).toBe(false);
+  });
+
   test("are null when there is nothing to play", () => {
     expect(mix(program(setLevel(90), end()))).toBeNull();
     expect(mix([2, 0, 0, 0])).toBeNull();

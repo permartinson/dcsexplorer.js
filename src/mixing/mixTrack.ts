@@ -43,7 +43,8 @@ export function mixTrack(
 function play(board: SoundBoard, number: number): MixedTrack | null {
   const frames: Int16Array[] = [];
   board.start(number);
-  while (frames.length < MAX_FRAMES) {
+  let isDone = false;
+  while (!isDone && frames.length < MAX_FRAMES) {
     board.run();
     const loop = board.completedLoop;
     if (loop) {
@@ -53,13 +54,12 @@ function play(board: SoundBoard, number: number): MixedTrack | null {
       }
       return finishLoop(number, frames, loop.startFrame);
     }
-    const isDone = board.isDone;
+    isDone = board.isDone;
     // When it is done this is the frame where the last sound fades out
     frames.push(board.play());
-    if (isDone) break;
   }
   return frames.length > 1
-    ? new MixedTrack({ number, samples: join(frames), loop: undefined })
+    ? new MixedTrack({ number, samples: join(frames), loop: undefined, isCut: !isDone })
     : null;
 }
 
