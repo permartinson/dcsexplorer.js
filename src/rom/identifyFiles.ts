@@ -1,5 +1,4 @@
-import { readCatalog } from "./catalog.js";
-import { findFiles, isSame, readLabel, toCandidate } from "./chooseFiles.js";
+import { findFiles, readLabel, toCandidates } from "./chooseFiles.js";
 import { readGameInfo } from "./gameInfo.js";
 import type { GameInfo } from "./gameInfo.js";
 import type { RomFile } from "./RomFile.js";
@@ -30,11 +29,9 @@ export interface IdentifiedFiles {
 
 /** Tells which files belong together, and which are missing. Copies of the same file count once. */
 export function identifyFiles(input: readonly Uint8Array[]): IdentifiedFiles {
-  const candidates = input.map(toCandidate).filter(({ bytes }, index) => {
-    return !input.slice(0, index).some((earlier) => isSame(earlier, bytes));
-  });
+  const candidates = toCandidates(input);
   const games = candidates.flatMap((first) => {
-    const catalog = readCatalog(first.bytes);
+    const { catalog } = first;
     if (catalog === undefined) return [];
     const { files, missingChips } = findFiles(candidates, first, catalog);
     const game = readGameInfo(first.bytes);

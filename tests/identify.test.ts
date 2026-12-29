@@ -30,6 +30,14 @@ describe("identify", () => {
     expect(others).toEqual([{ inputIndex: 0, chip: 3 }]);
   });
 
+  test("doesn't use the first file for a missing one with the checksum 0", () => {
+    const zero = makeRom([program(play(LONG_SOUND), end({ after: 100 }))], [], "1994", true);
+    expect(DCSExplorer.identify([zero.first]).games[0].missingChips).toEqual([3]);
+    const { games: found, others } = DCSExplorer.identify([zero.first, zero.second]);
+    expect(found[0].files.map(({ inputIndex }) => inputIndex)).toEqual([0, 1]);
+    expect(others).toEqual([]);
+  });
+
   test("finds every version, which can share files", () => {
     const otherVersion = first.slice();
     otherVersion[0x7000] = 1;
@@ -54,12 +62,29 @@ describe("identify", () => {
   });
 
   if (games.length === 0) test.skip(`no games found in ${romDir}`, () => {});
+  test.each(games)(
+    "finds every file of %s, also in chip order and with one byte changed",
+    (name) => {
+      const input = readFiles(name);
+      const inOrder = loadGame(name).files.map(({ inputIndex }) => input[inputIndex!]);
+      const places = (files: Uint8Array[]) =>
+        DCSExplorer.identify(files).games[0].files.map(({ inputIndex }) => inputIndex);
+      const expected = [...inOrder.keys()];
+      expect(places(inOrder)).toEqual(expected);
+      for (const changed of expected.slice(1)) {
+        const files = inOrder.map((file, i) => (i === changed ? file.slice() : file));
+        files[changed][0x1000] ^= 1;
+        expect(places(files)).toEqual(expected);
+      }
+    },
+  );
+
   test.each(games)("agrees with load() for %s", (name) => {
     const [found] = DCSExplorer.identify(readFiles(name)).games;
     expect(found.files).toEqual(loadGame(name).files);
     expect(found.missingChips).toEqual([]);
-    expect(
-      DCSExplorer.identify(readFiles(name).slice(1)).games[0]?.missingChips ?? [2],
-    ).toHaveLength(1);
+    const { chip, inputIndex } = found.files[found.files.length - 1];
+    const others = readFiles(name).filter((_, index) => index !== inputIndex);
+    expect(DCSExplorer.identify(others).games[0]?.missingChips ?? [2]).toEqual([chip]);
   });
 });

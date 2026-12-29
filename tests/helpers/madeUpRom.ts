@@ -29,17 +29,20 @@ export const OTHER_SOUND = SECOND_FILE + 0x1000;
 /**
  * `tracks` has the bytes of each track, starting with its type and channel. `otherSound` has the
  * bytes of the sound at `OTHER_SOUND`. The games from 1993 are known by their program code.
+ * With `isSecondZero` the checksum of the second file is 0, like that of the first.
  */
 export function makeRom(
   tracks: readonly (readonly number[] | undefined)[],
   otherSound: ArrayLike<number> = [],
   format: SoundFormat = "1994",
+  isSecondZero = false,
 ): MadeUpRom {
   const second = new Uint8Array(FILE_SIZE);
   second.set(new TextEncoder().encode("U3 01/01/95"));
   second.set(silentSound(100), LONG_SOUND - SECOND_FILE);
   second.set(silentSound(50), SHORT_SOUND - SECOND_FILE);
   second.set(otherSound, OTHER_SOUND - SECOND_FILE);
+  if (isSecondZero) balance(second);
 
   const first = new Uint8Array(FILE_SIZE);
   first.set(new TextEncoder().encode("Made Up Game"), 4);
@@ -58,11 +61,11 @@ export function makeRom(
 }
 
 /** Makes the checksum 0, as in the first file of a real game. */
-export function balance(first: Uint8Array): Uint8Array {
-  first.fill(0, FILE_SIZE - 2);
-  const sum = calculateChecksum(first);
-  first.set([-(sum >> 8) & 0xff, -(sum & 0xff) & 0xff], FILE_SIZE - 2);
-  return first;
+export function balance(file: Uint8Array): Uint8Array {
+  file.fill(0, FILE_SIZE - 2);
+  const sum = calculateChecksum(file);
+  file.set([-(sum >> 8) & 0xff, -(sum & 0xff) & 0xff], FILE_SIZE - 2);
+  return file;
 }
 
 const FOREVER = 0xffff;

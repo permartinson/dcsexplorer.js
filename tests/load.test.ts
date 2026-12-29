@@ -42,6 +42,37 @@ describe("load", () => {
     expect(rom.files.map(({ checksum }) => checksum.isValid)).toEqual([true, false]);
   });
 
+  test("doesn't use the first file for another chip with the checksum 0", () => {
+    // As U6 in No Fear and S4 in Congo
+    const game = makeRom([program(play(LONG_SOUND), end({ after: 100 }))], [], "1994", true);
+    const files = [game.first, game.second];
+    const blank = new Uint8Array(0x80000);
+    for (const input of [files, [...files, ...files], [blank, ...files]]) {
+      const rom = DCSExplorer.load(input);
+      expect(rom.files[1].checksum).toEqual({ stored: 0, calculated: 0, isValid: true });
+      expect(input[rom.files[1].inputIndex!]).toEqual(game.second);
+    }
+    expect(codeOf(() => DCSExplorer.load([game.first]))).toBe("missing-file");
+    const damaged = DCSExplorer.load([game.first, changed(game.second, 0x1000, 1)]);
+    expect(damaged.files[1]).toMatchObject({ inputIndex: 1, checksum: { isValid: false } });
+  });
+
+  test.each(["U3 01/01/95", "SAV3_8 01/01/95", "S3av8 01/01/95", "S8AV3 01/01/95", "SAV2_8 01/01"])(
+    "finds a changed file with the label %s",
+    (label) => {
+      const labelled = changed(second, 0, ...new TextEncoder().encode(label), 0xff);
+      const rom = DCSExplorer.load([new Uint8Array(0x80000).fill(7), first, labelled]);
+      expect(rom.files[1]).toMatchObject({ inputIndex: 2, checksum: { isValid: false } });
+    },
+  );
+
+  test("doesn't take a file with the number of a chip that the game doesn't have", () => {
+    for (const label of ["U4 01/01/95", "SAV4_8 01/01/95", "S4av8 01/01/95"]) {
+      const other = changed(second, 0, ...new TextEncoder().encode(label));
+      expect(codeOf(() => DCSExplorer.load([first, other]))).toBe("missing-file");
+    }
+  });
+
   test("copies the files", () => {
     const [ownFirst, ownSecond] = [first.slice(), second.slice()];
     const rom = DCSExplorer.load([ownFirst, ownSecond]);
