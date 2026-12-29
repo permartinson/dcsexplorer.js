@@ -46,6 +46,12 @@ export const soundAddress = ({ operands }: Instruction) => toAddress(operands.sl
 export const playedSounds = ({ instructions }: TrackProgram): number[] =>
   instructions.filter(({ code }) => code === InstructionCode.play).map(soundAddress);
 
+/** The numbers of the tracks that the track starts. */
+export const startedTracks = ({ instructions }: TrackProgram): number[] =>
+  instructions
+    .filter(({ code }) => code === InstructionCode.startTrack)
+    .map(({ operands: [high, low] }) => (high << 8) | low);
+
 export const toPointer = (address: number) => [
   address >> 16,
   (address >> 8) & 0xff,

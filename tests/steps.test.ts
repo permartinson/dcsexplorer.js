@@ -186,6 +186,21 @@ describe("a changed track", () => {
     expect(rom.tracks.steps(0)?.[0].type).toBe("play");
   });
 
+  test("can still start a track that doesn't exist, if it did when the ROM was loaded", () => {
+    // As 000F in NBA Fastbreak
+    const files = makeFiles([program(startTrack(9), end({ after: 10 })), twoSounds]);
+    const rom = DCSExplorer.load(files);
+    const steps = rom.tracks.steps(0)!;
+    rom.tracks.edit(0, steps);
+    expect(rom.tracks.get(0)?.isEdited).toBe(false);
+    rom.tracks.edit(0, [steps[0], { type: "end", frame: 5 }]);
+    expect(reload(rom, files).tracks.steps(0)).toEqual(rom.tracks.steps(0));
+    expect(errorCode(() => rom.tracks.edit(1, steps))).toBe("invalid-track");
+    rom.tracks.edit(0, [{ type: "end", frame: 5 }]);
+    rom.tracks.edit(0, steps);
+    expect(rom.changedFiles).toEqual([]);
+  });
+
   test("waits forever after everything else, whatever its frame is", () => {
     const rom = DCSExplorer.load(files);
     const [sound, wait] = rom.tracks.steps(1)!;

@@ -7,7 +7,7 @@ import { mixTrack } from "../mixing/mixTrack.js";
 import type { MixedTrack } from "../mixing/MixedTrack.js";
 import type { Instruction } from "./instructions.js";
 import { playTrack } from "./playTrack.js";
-import { soundAddress } from "./programs.js";
+import { soundAddress, startedTracks } from "./programs.js";
 import type { TrackProgram } from "./programs.js";
 import { toInstructions, toSteps } from "./steps.js";
 import type { TrackStep } from "./steps.js";
@@ -38,6 +38,7 @@ export interface NewTrackOptions {
 /** The tracks of the game, by the numbers that the game asks for them with. */
 export class Tracks implements Iterable<Track> {
   private known: FollowedTracks;
+  private readonly loadedPrograms: ReadonlyMap<number, TrackProgram>;
 
   constructor(
     private readonly ctx: RomContext,
@@ -46,6 +47,7 @@ export class Tracks implements Iterable<Track> {
     private readonly loadedSounds: readonly number[],
   ) {
     this.known = this.followTracks();
+    this.loadedPrograms = this.known.programs;
   }
 
   /** @internal The address of every sound: those that were loaded, and then the new ones. */
@@ -197,13 +199,18 @@ export class Tracks implements Iterable<Track> {
     return { ...program, instructions: this.toInstructions(steps, number) };
   }
 
-  /** The number is the one of the track that the steps are for. It can start itself. */
+  /**
+   * The number is the one of the track that the steps are for. It can start itself, and what it
+   * started when the ROM was loaded: a track in NBA Fastbreak starts one that doesn't exist.
+   */
   private toInstructions(steps: readonly TrackStep[], number: number): Instruction[] {
+    const loaded = this.loadedPrograms.get(number);
+    const started = new Set(loaded ? startedTracks(loaded) : []);
     return toInstructions(steps, {
       soundAddresses: this.soundAddresses,
       channelCount: CHANNEL_COUNT,
       format: this.ctx.catalog.format,
-      hasTrack: (other) => other === number || this.programs.has(other),
+      hasTrack: (other) => other === number || started.has(other) || this.programs.has(other),
     });
   }
 

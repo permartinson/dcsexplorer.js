@@ -272,7 +272,7 @@ rom.tracks.edit(0x0104, steps);
 | `stop` | Stops what plays on `channel`. |
 | `set-level`, `raise-level`, `lower-level` | Changes how loud `channel` is, from -128 to 127: to `level`, or by `level`. With `fade` it takes that many frames, and without it happens at once. |
 | `loop-start`, `loop-end` | What is between them is played `passes` times. 0 is until another track takes over. |
-| `start-track` | Starts the track with the number `track`. |
+| `start-track` | Starts the track with the number `track`. It has to exist, unless the track started it when the ROM was loaded. |
 | `start-deferred` | If the game has asked for a deferred track on `channel`, it starts here. |
 | `signal` | Sends `value` to the game program. Corvette and Junk Yard do it often, probably to move something in time with the sound, so move the signals together with their sound. With `every`, which only games from 1993 can have, it is sent again and again with that many frames between. |
 | `end` | The last step. It also stops the sound on the track's own channel. |
