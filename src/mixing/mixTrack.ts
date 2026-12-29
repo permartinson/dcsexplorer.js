@@ -18,7 +18,6 @@ export function mixTrack(
   ctx: RomContext,
   findTrack: SoundSource["findTrack"],
 ): MixedTrack | null {
-  if (!findTrack(number)) return null;
   const { format } = ctx.catalog;
   const board = new SoundBoard({
     format,
@@ -33,7 +32,7 @@ export function mixTrack(
     },
   });
   try {
-    return play(board, number);
+    return findTrack(number) ? play(board, number) : null;
   } catch (error) {
     if (error instanceof DcsExplorerError && error.code === "damaged") return null;
     throw error;

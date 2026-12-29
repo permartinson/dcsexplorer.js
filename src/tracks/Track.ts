@@ -26,6 +26,7 @@ export interface TrackData {
   readonly loop: FrameRange | undefined;
   readonly frameCount: number;
   readonly isEdited: boolean;
+  readonly isDamaged: boolean;
 }
 
 /**
@@ -53,6 +54,8 @@ export class Track implements TrackData {
   public readonly frameCount: number;
   /** True after `rom.tracks.edit()`, until `revert()`, and for a track that has been added. */
   public readonly isEdited: boolean;
+  /** True if the track can't be read. Then it has no sounds, and can't be mixed or changed. */
+  public readonly isDamaged: boolean;
 
   constructor(data: TrackData) {
     this.number = data.number;
@@ -64,6 +67,7 @@ export class Track implements TrackData {
     this.loop = data.loop;
     this.frameCount = data.frameCount;
     this.isEdited = data.isEdited;
+    this.isDamaged = data.isDamaged;
   }
 
   /** The length in seconds, one time through the loop. */

@@ -2,6 +2,7 @@ import { DcsExplorerError } from "../DcsExplorerError.js";
 import type { RomContext } from "../rom/RomContext.js";
 import { InstructionCode, readInstructions, toAddress, writeInstructions } from "./instructions.js";
 import type { Instruction } from "./instructions.js";
+import { playTrack } from "./playTrack.js";
 
 const HEADER_SIZE = 2;
 /** The number of the track that a track asks for. */
@@ -15,26 +16,55 @@ export interface TrackProgram {
   readonly channel: number;
   readonly deferredTrack?: number;
   readonly instructions: readonly Instruction[];
+  /** True if the track can't be read. Then it has no instructions. */
+  readonly isDamaged?: boolean;
 }
 
+/**
+ * Reads all tracks. One that is damaged has no instructions, so that the others can still be used.
+ * Throws if all of them are.
+ */
 export function readPrograms(ctx: RomContext): TrackProgram[] {
-  return [...ctx.trackAddresses()].map(([number, address]) => {
-    const type = ctx.read(address, 1);
-    const channel = ctx.read(address + 1, 1);
-    const body = address + HEADER_SIZE;
-    const track = { number, address, channel, instructions: [] };
-    switch (type) {
-      case trackTypes.program:
-        return { ...track, instructions: readInstructions(ctx, body) };
-      case trackTypes.deferred:
-        return { ...track, deferredTrack: ctx.read(body, DEFERRED_SIZE) };
-      case trackTypes.deferredIndirect:
-        // Picks the track from a table while the game runs. No pinball game has such tracks.
-        return track;
-      default:
-        throw new DcsExplorerError("damaged", "A track has a type that doesn't exist.");
+  const programs = [...ctx.trackAddresses()].map(([number, address]) => {
+    try {
+      return readProgram(ctx, number, address);
+    } catch (error) {
+      if (!(error instanceof DcsExplorerError)) throw error;
+      return { number, address, channel: 0, instructions: [], isDamaged: true };
     }
   });
+  if (programs.length > 0 && programs.every(({ isDamaged }) => isDamaged)) {
+    throw new DcsExplorerError("damaged", "None of the tracks in the ROM can be read.");
+  }
+  return programs;
+}
+
+function readProgram(ctx: RomContext, number: number, address: number): TrackProgram {
+  const type = ctx.read(address, 1);
+  const channel = ctx.read(address + 1, 1);
+  const body = address + HEADER_SIZE;
+  const track = { number, address, channel, instructions: [] };
+  switch (type) {
+    case trackTypes.program: {
+      const program = { ...track, instructions: readInstructions(ctx, body) };
+      checkProgram(ctx, program);
+      return program;
+    }
+    case trackTypes.deferred:
+      return { ...track, deferredTrack: ctx.read(body, DEFERRED_SIZE) };
+    case trackTypes.deferredIndirect:
+      // Picks the track from a table while the game runs. No pinball game has such tracks.
+      return track;
+    default:
+      throw new DcsExplorerError("damaged", "A track has a type that doesn't exist.");
+  }
+}
+
+/** Throws if the track plays a sound outside the files, or never comes to an end. */
+function checkProgram(ctx: RomContext, program: TrackProgram): void {
+  const { instructions, channel } = program;
+  playedSounds(program).forEach((address) => ctx.locate(address));
+  playTrack(instructions, channel, () => 0);
 }
 
 export const byNumber = (programs: readonly TrackProgram[]) =>

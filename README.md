@@ -132,8 +132,8 @@ The game asks the sound board for a track by its number. A track is a small prog
 
 - `rom.tracks.count` and `rom.tracks.numbers`: how many tracks there are, and their numbers. Most games skip many numbers.
 - `rom.tracks.get(number, steps?)`: the `Track` with the number, or `null`. `rom.tracks` can also be used in a `for...of` loop. With `steps` it is the track as it would be with them, and nothing changes.
-- `rom.tracks.mix(number, steps?)`: plays the whole track and returns a `MixedTrack`, or `null` if there is no such track, if it plays nothing or if a sound is damaged. All its sounds, and the tracks that it starts, are mixed together with the levels and fades that the track has, exactly as in the sound board. A part that repeats is played once. With `steps` it plays them instead, so that you can listen before you change the track.
-- `rom.tracks.steps(number)`: what the track does, step by step, or `null` if there is no such track or if it only asks for another one. See [Changing tracks](#changing-tracks).
+- `rom.tracks.mix(number, steps?)`: plays the whole track and returns a `MixedTrack`, or `null` if there is no such track, if it plays nothing, or if it is damaged or uses a sound or track that is. All its sounds, and the tracks that it starts, are mixed together with the levels and fades that the track has, exactly as in the sound board. A part that repeats is played once. With `steps` it plays them instead, so that you can listen before you change the track.
+- `rom.tracks.steps(number)`: what the track does, step by step, or `null` if there is no such track, if it only asks for another one or if it is damaged. See [Changing tracks](#changing-tracks).
 - `rom.tracks.edit(number, steps)`: replaces everything that the track does.
 - `rom.tracks.add(steps, { channel, number? })`: adds a track and returns its number. Without `number` it gets the first unused one.
 - `rom.tracks.unusedNumbers`: the numbers that a new track can have.
@@ -156,6 +156,7 @@ The game asks the sound board for a track by its number. A track is a small prog
 - `track.deferredTrack`: some tracks do nothing but ask for another one, which starts at the next `start-deferred`. This is its number, otherwise `undefined`.
 - `track.frameCount` and `track.duration`: the length, one time through the loop.
 - `track.isEdited`: `true` after `rom.tracks.edit()`, until `revert()`, and for an added track.
+- `track.isDamaged`: `true` if the track can't be read. Then it has no sounds, and can't be mixed or changed. The other tracks work as usual.
 - `track.toText()`: the track as text. Times are in seconds:
 
 ```
@@ -294,7 +295,7 @@ When something can't be done the library throws a `DcsExplorerError`. It is an `
 | `not-a-dcs-rom` | None of the files is the first sound ROM (U2 or S2) of a DCS game. |
 | `missing-file` | One or more of the sound ROMs are missing. The message says which. |
 | `several-games` | There are first sound ROMs from more than one game or version. |
-| `damaged` | The tracks can't be read, or there is no sound to replace at the index. |
+| `damaged` | None of the tracks can be read, or there is no sound to replace at the index. |
 | `invalid-sound` | The samples or the options for a new sound can't be used. |
 | `invalid-track` | The steps for a track can't be used, or there is no track with steps at the number. |
 | `no-room` | A new sound can't be made small enough, or there is no free space left for a larger sound, a longer track or a new checksum. |

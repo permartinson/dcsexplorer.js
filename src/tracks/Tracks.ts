@@ -117,7 +117,8 @@ export class Tracks implements Iterable<Track> {
 
   /**
    * What the track does, step by step, to change and give to `edit()`. The steps are new objects
-   * every time. Null if there is no such track, or if it only asks for another one.
+   * every time. Null if there is no such track, if it only asks for another one, or if it is
+   * damaged.
    */
   public steps(number: number): TrackStep[] | null {
     const program = this.programs.get(number);
@@ -171,13 +172,14 @@ export class Tracks implements Iterable<Track> {
   /**
    * Plays the track with the number, with all its sounds and the tracks that it starts mixed
    * together, as the sound board does. A part that repeats is played once. Null if there is no
-   * such track, if it plays nothing, or if a sound is damaged. With steps it plays them instead of
-   * what the track has, and nothing in the ROM changes.
+   * such track, if it plays nothing, or if it is damaged or uses a sound or track that is. With
+   * steps it plays them instead of what the track has, and nothing in the ROM changes.
    */
   public mix(number: number, steps?: readonly TrackStep[]): MixedTrack | null {
     const changed = steps && this.programs.has(number) ? this.withSteps(number, steps) : undefined;
     return mixTrack(number, this.ctx, (wanted) => {
       const program = wanted === number && changed ? changed : this.programs.get(wanted);
+      if (program?.isDamaged) throw new DcsExplorerError("damaged", "A track is damaged.");
       return program?.instructions.length ? program : undefined;
     });
   }
@@ -230,7 +232,7 @@ function followTrack(
   known: ReadonlyMap<number, KnownSound>,
   isEdited: boolean,
 ): Track {
-  const { number, address, channel, deferredTrack, instructions } = program;
+  const { number, address, channel, deferredTrack, instructions, isDamaged = false } = program;
   const find = (soundAt: number): KnownSound => {
     const sound = known.get(soundAt);
     if (!sound) throw new DcsExplorerError("damaged", "A track plays a sound that doesn't exist.");
@@ -238,5 +240,14 @@ function followTrack(
   };
   const playback = playTrack(instructions, channel, (soundAt) => find(soundAt).frameCount);
   const sounds = playback.sounds.map((sound) => ({ sound: find(sound.address).index, ...sound }));
-  return new Track({ number, address, channel, deferredTrack, ...playback, sounds, isEdited });
+  return new Track({
+    number,
+    address,
+    channel,
+    deferredTrack,
+    ...playback,
+    sounds,
+    isEdited,
+    isDamaged,
+  });
 }

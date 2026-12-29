@@ -1,8 +1,20 @@
 import { describe, expect, test } from "vitest";
 import { DCSExplorer, DcsExplorerError } from "../src/DCSExplorer.js";
-import { balance, end, LONG_SOUND, makeRom, play, program } from "./helpers/madeUpRom.js";
+import {
+  balance,
+  end,
+  endLoop,
+  LONG_SOUND,
+  loop,
+  makeRom,
+  play,
+  program,
+  startTrack,
+} from "./helpers/madeUpRom.js";
 
 const { first, second } = makeRom([program(play(LONG_SOUND), end({ after: 100 }))]);
+
+const repeated = [...Array<number[]>(4).fill(loop(255)), ...Array<number[]>(4).fill(endLoop())];
 
 /** The code of the error that `action` throws. */
 function codeOf(action: () => unknown): string {
@@ -91,7 +103,30 @@ describe("load", () => {
     expect(() => DCSExplorer.load([first])).toThrow(/missing: U3/);
   });
 
-  test("rejects a track that plays a sound outside the files", () => {
+  test.each([
+    ["plays a sound outside the files", program(play(0x700000), end())],
+    ["has an instruction that doesn't exist", program([0, 0, 0x55])],
+    ["has a type that doesn't exist", [9, 0]],
+    ["never comes to an end", program(...repeated, end())],
+  ])("reads the others when a track %s", (_, damaged) => {
+    const good = program(play(LONG_SOUND), end({ after: 100 }));
+    const starter = program(startTrack(1), end({ after: 9 }));
+    const game = makeRom([good, damaged, starter]);
+    game.first.fill(0xff, 0x7f000);
+    const { tracks } = DCSExplorer.load([balance(game.first), game.second]);
+    expect([...tracks].map(({ isDamaged }) => isDamaged)).toEqual([false, true, false]);
+    expect(tracks.get(1)).toMatchObject({ sounds: [], frameCount: 0, isEdited: false });
+    expect(tracks.get(1)?.toText()).toContain("Damaged");
+    expect([tracks.steps(1), tracks.mix(1), tracks.mix(2)]).toEqual([null, null, null]);
+    expect(codeOf(() => tracks.edit(1, tracks.steps(0)!))).toBe("invalid-track");
+    expect(tracks.unusedNumbers).toEqual([]);
+
+    expect(tracks.mix(0)?.duration).toBeCloseTo(101 * 0.00768);
+    tracks.edit(0, [{ type: "end", frame: 5 }]);
+    expect([...tracks].map(({ isDamaged }) => isDamaged)).toEqual([false, true, false]);
+  });
+
+  test("rejects a game where no track can be read, as one that plays a sound outside the files", () => {
     const rom = makeRom([program(play(0x700000), end())]);
     expect(codeOf(() => DCSExplorer.load([rom.first, rom.second]))).toBe("damaged");
   });

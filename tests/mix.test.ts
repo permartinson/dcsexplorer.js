@@ -76,9 +76,7 @@ describe("mixed tracks", () => {
   });
 
   test("are null for a track that loops without waiting", () => {
-    // The list of tracks can't be made for such a track either, so it is started by another one
-    expect(() =>
-      mix(program(loop(200), loop(200), loop(200), endLoop(), endLoop(), endLoop(), end())),
-    ).toThrow("A track never comes to an end.");
+    const loops = [...Array<number[]>(3).fill(loop(200)), ...Array<number[]>(3).fill(endLoop())];
+    expect(mix(program(...loops, end()), program(play(LONG_SOUND), end()))).toBeNull();
   });
 });

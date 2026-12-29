@@ -10,7 +10,9 @@ interface Line {
 
 /** Lists the sounds and events of a track in the order they happen. */
 export function describeTrack(track: TrackData): string {
-  const title = `Track ${formatTrackNumber(track.number)}, channel ${track.channel}`;
+  const name = `Track ${formatTrackNumber(track.number)}`;
+  const title = `${name}, channel ${track.channel}`;
+  if (track.isDamaged) return `${name}\nDamaged, and can't be read.\n`;
   if (track.deferredTrack !== undefined) {
     return `${title}\nAsks for track ${formatTrackNumber(track.deferredTrack)}, which starts when the music is ready for it.\n`;
   }
