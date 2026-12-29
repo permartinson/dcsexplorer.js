@@ -144,6 +144,23 @@ describe("a new sound", () => {
     expect(small).toBe(sound);
   });
 
+  test("must be made for a game with the same format", () => {
+    const other = makeRom(tracks, [], "1993");
+    other.first.fill(0xff, other.first.length - FREE_SIZE);
+    const from1993 = DCSExplorer.load([balance(other.first), other.second]);
+    const sound = from1993.sounds.encodeNew(samples, { maxSize: 3000 });
+    expect([sound.format, from1993.sounds.format]).toEqual(["1993", "1993"]);
+    from1993.sounds.add(sound);
+
+    const rom = load();
+    expect(rom.sounds.format).toBe("1994");
+    expect(codeOf(() => rom.sounds.add(sound))).toBe("invalid-sound");
+    expect(codeOf(() => rom.sounds.edit(0, sound))).toBe("invalid-sound");
+    expect(rom.changedFiles).toEqual([]);
+    rom.sounds.add(new EncodedSound({ ...sound, format: undefined }));
+    expect(rom.sounds.count).toBe(3);
+  });
+
   test("must have samples, a level and room", () => {
     const rom = load();
     const encode = (options: object, wanted = samples) =>

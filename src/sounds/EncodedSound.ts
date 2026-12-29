@@ -1,3 +1,4 @@
+import type { SoundFormat } from "../decoding/format.js";
 import type { EncodingSettings } from "../encoding/encodeSound.js";
 import { DcsSound } from "./DcsSound.js";
 import type { DcsSoundData } from "./DcsSound.js";
@@ -5,6 +6,8 @@ import type { DcsSoundData } from "./DcsSound.js";
 export interface EncodedSoundData extends DcsSoundData {
   readonly bytes: Uint8Array;
   readonly highCut: number;
+  /** Without it, `edit()` and `add()` can't tell if the sound is for another kind of game. */
+  readonly format?: SoundFormat;
 }
 
 export interface EncodeOptions extends EncodingSettings {
@@ -26,11 +29,14 @@ export class EncodedSound extends DcsSound {
   public readonly bytes: Uint8Array;
   /** Where the treble ends, in Hz. */
   public readonly highCut: number;
+  /** The games that can play it: those with the same `rom.sounds.format`. */
+  public readonly format: SoundFormat | undefined;
 
-  constructor({ bytes, highCut, ...sound }: EncodedSoundData) {
+  constructor({ bytes, highCut, format, ...sound }: EncodedSoundData) {
     super(sound);
     this.bytes = bytes;
     this.highCut = highCut;
+    this.format = format;
   }
 
   /** How many bytes it takes. */

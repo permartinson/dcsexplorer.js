@@ -73,11 +73,26 @@ export class SoundEditor {
         `The sound can't be made as small as ${maxSize} bytes.`,
       );
     }
-    return new EncodedSound({ ...result, address, level });
+    return new EncodedSound({ ...result, address, level, format });
   }
 
-  public edit({ address }: SoundPlace, { bytes }: EncodedSound): void {
-    this.changes.replaceSound(address, bytes);
+  public edit({ address }: SoundPlace, sound: EncodedSound): void {
+    this.checkFormat(sound);
+    this.changes.replaceSound(address, sound.bytes);
+  }
+
+  public add(sound: EncodedSound): void {
+    this.checkFormat(sound);
+    this.changes.addSound(sound.bytes);
+  }
+
+  private checkFormat({ format }: EncodedSound): void {
+    if (format !== undefined && format !== this.ctx.catalog.format) {
+      throw new DcsExplorerError(
+        "invalid-sound",
+        "The sound is made for a game that has another format. Encode it for this game instead.",
+      );
+    }
   }
 
   /** `DcsSound` has a frame after the end, where the sound fades out. It isn't encoded. */

@@ -4,6 +4,7 @@ import { Rom } from "./rom/Rom.js";
 
 export { DcsExplorerError } from "./DcsExplorerError.js";
 export type { DcsExplorerErrorCode } from "./DcsExplorerError.js";
+export type { SoundFormat } from "./decoding/format.js";
 export { formatAddress, formatTrackNumber } from "./hex.js";
 export type { Expansion } from "./rom/expansion.js";
 export type { GameInfo } from "./rom/gameInfo.js";

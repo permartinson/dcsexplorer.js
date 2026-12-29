@@ -1,5 +1,6 @@
 import { DcsExplorerError } from "../DcsExplorerError.js";
 import { decodeSound, measureSound, readFrameCount } from "../decoding/decodeSound.js";
+import type { SoundFormat } from "../decoding/format.js";
 import { DEFAULT_LEVEL } from "../decoding/level.js";
 import type { RomChanges } from "../rom/RomChanges.js";
 import type { RomContext } from "../rom/RomContext.js";
@@ -82,6 +83,11 @@ export class Sounds implements Iterable<DcsSound | null> {
     return this.tracks.soundAddresses;
   }
 
+  /** How the sounds in the game are packed. An `EncodedSound` only works with the same format. */
+  public get format(): SoundFormat {
+    return this.ctx.catalog.format;
+  }
+
   public get count(): number {
     return this.addresses.length;
   }
@@ -159,7 +165,7 @@ export class Sounds implements Iterable<DcsSound | null> {
    * changes nothing, if there isn't room.
    */
   public add(sound: EncodedSound): number {
-    this.changes.addSound(sound.bytes);
+    this.editor.add(sound);
     return this.count - 1;
   }
 

@@ -93,6 +93,7 @@ for (const { inputIndex, bytes } of rom.changedFiles) writeFileSync(`new-${input
 The ROM has no list of sounds and no names for them. These are the sounds that the tracks play, in the order of their addresses, and then those that you have added.
 
 - `rom.sounds.count`: the number of sounds.
+- `rom.sounds.format`: how the sounds are packed. `1993-early` is Indiana Jones and Judge Dredd, `1993` is Star Trek: The Next Generation, and `1994` is all the others.
 - `rom.sounds.get(index, options?)`: decodes the sound and returns a `DcsSound`, or `null` if there is none or it is damaged. It is decoded as loud as the first track plays it. `{ level }` gives another level, from -128 to 127. `rom.sounds` can also be used in a `for...of` loop.
 - `rom.sounds.info(index)`: where the sound is, without decoding it to samples, or `null` if there is none:
   - `address`: the address it had when the ROM was loaded, the way the ROM's own pointers are written. It stays the same if the sound moves, so it can be used as a name. A sound that you have added has a number that is too high for the ROM, from 0x1000000, until the files are saved and loaded again. `formatAddress(address)` gives it as text, for example `12B4EC`.
@@ -123,7 +124,7 @@ The ROM has no list of sounds and no names for them. These are the sounds that t
 
 ### `EncodedSound`
 
-A `DcsSound` with exactly the samples that the game will play, so listen to it before you use it. It also has `size` in bytes, `bytes` (the sound as it is stored) and `highCut`, where the treble ends in Hz.
+A `DcsSound` with exactly the samples that the game will play, so listen to it before you use it. It also has `size` in bytes, `bytes` (the sound as it is stored) `highCut`, where the treble ends in Hz, and `format`. A sound can only be used in games with the same `rom.sounds.format`: `edit()` and `add()` throw for the others.
 
 ### `rom.tracks`
 

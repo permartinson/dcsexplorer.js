@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `rom.sounds.format` and `format` in `EncodedSound` tell how a sound is packed. `edit()` and `add()` throw `invalid-sound` for a sound that was made for a game with another format. Before, they accepted it, and it sounded wrong. A sound that you make with `new EncodedSound()` without `format` isn't checked.
+
 ### Fixed
 
 - No Fear and Congo are read right when the first sound ROM (U2 or S2) comes before the others in the list. The library also used it as U6 or S4, since it has the same checksum, and 46 sounds were wrong. Nothing showed that something was wrong.
