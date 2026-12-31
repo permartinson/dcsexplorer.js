@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `rom.tracks.mixChunks()` gives the samples of a mixed track about a quarter of a second at a time, so that a long track can start to play at once. They are the same as from `mix()`.
+
 ## [0.10.0] - 2026-12-29
 
 ### Added

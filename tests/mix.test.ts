@@ -80,3 +80,39 @@ describe("mixed tracks", () => {
     expect(mix(program(...loops, end()), program(play(LONG_SOUND), end()))).toBeNull();
   });
 });
+
+describe("chunks of mixed tracks", () => {
+  const load = (...tracks: number[][]) => {
+    const { first, second } = makeRom(tracks);
+    return { second, load: () => DCSExplorer.load([first, second]).tracks };
+  };
+  const long = program(play(LONG_SOUND, { after: 50 }), end({ after: 100 }));
+
+  test.each([
+    ["ends", long],
+    ["repeats", program(loop(0), play(SHORT_SOUND), endLoop({ after: 100 }), waitForever())],
+    ["has a new level", program(loop(0), setLevel(90), play(LONG_SOUND), endLoop({ after: 70 }))],
+  ])("are the same samples as from mix() when the track %s", (_, track) => {
+    const tracks = load(track).load();
+    const chunks = [...tracks.mixChunks(0)];
+    expect(chunks.length).toBeGreaterThan(1);
+    expect(chunks.slice(0, -1).every(({ length }) => length === 32 * FRAME)).toBe(true);
+    expect(chunks.flatMap((chunk) => [...chunk])).toEqual([...(tracks.mix(0)?.samples ?? [])]);
+  });
+
+  test("can be from other steps", () => {
+    const tracks = load(long).load();
+    const steps = tracks.steps(0)!.map((step) => ({ ...step, frame: step.frame + 9 }));
+    const length = (chunks: Iterable<Int16Array>) => [...chunks].flatMap((c) => [...c]).length;
+    expect(length(tracks.mixChunks(0, steps))).toBe(length(tracks.mixChunks(0)) + 9 * FRAME);
+  });
+
+  test("are none when there is nothing to play, and an error when it is damaged", () => {
+    expect([...load(program(end())).load().mixChunks(0)]).toEqual([]);
+    expect([...load(long).load().mixChunks(5)]).toEqual([]);
+    const damaged = load(long);
+    damaged.second.fill(0x55, 0x10);
+    const chunks = damaged.load().mixChunks(0);
+    expect(() => [...chunks]).toThrow(expect.objectContaining({ code: "damaged" }));
+  });
+});

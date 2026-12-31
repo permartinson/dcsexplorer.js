@@ -3,7 +3,7 @@ import { readFrameCount } from "../decoding/decodeSound.js";
 import type { RomChanges } from "../rom/RomChanges.js";
 import type { RomContext } from "../rom/RomContext.js";
 import { CHANNEL_COUNT } from "../mixing/Mixer.js";
-import { mixTrack } from "../mixing/mixTrack.js";
+import { mixTrack, mixTrackChunks } from "../mixing/mixTrack.js";
 import type { MixedTrack } from "../mixing/MixedTrack.js";
 import type { Instruction } from "./instructions.js";
 import { playTrack } from "./playTrack.js";
@@ -176,12 +176,20 @@ export class Tracks implements Iterable<Track> {
    * steps it plays them instead of what the track has, and nothing in the ROM changes.
    */
   public mix(number: number, steps?: readonly TrackStep[]): MixedTrack | null {
-    const changed = steps && this.programs.has(number) ? this.withSteps(number, steps) : undefined;
-    return mixTrack(number, this.ctx, (wanted) => {
-      const program = wanted === number && changed ? changed : this.programs.get(wanted);
-      if (program?.isDamaged) throw new DcsExplorerError("damaged", "A track is damaged.");
-      return program?.instructions.length ? program : undefined;
-    });
+    return mixTrack(number, this.ctx, this.trackFinder(number, steps));
+  }
+
+  /**
+   * The same samples as from `mix()`, about a quarter of a second at a time. Each chunk is made when
+   * it is asked for, so a long track can start to play at once. There are none when `mix()` gives
+   * null, except that a DcsExplorerError is thrown when it comes to something that is damaged. Don't
+   * change the ROM before the last one.
+   */
+  public mixChunks(
+    number: number,
+    steps?: readonly TrackStep[],
+  ): Generator<Int16Array, void, undefined> {
+    return mixTrackChunks(number, this.ctx, this.trackFinder(number, steps));
   }
 
   /** All tracks as lists of sounds with their times, for people to read. */
@@ -191,6 +199,16 @@ export class Tracks implements Iterable<Track> {
 
   public [Symbol.iterator](): Iterator<Track> {
     return this.tracks.values();
+  }
+
+  /** Finds what tracks do. With steps, the one with the number does them instead. */
+  private trackFinder(number: number, steps?: readonly TrackStep[]) {
+    const changed = steps && this.programs.has(number) ? this.withSteps(number, steps) : undefined;
+    return (wanted: number): TrackProgram | undefined => {
+      const program = wanted === number && changed ? changed : this.programs.get(wanted);
+      if (program?.isDamaged) throw new DcsExplorerError("damaged", "A track is damaged.");
+      return program?.instructions.length ? program : undefined;
+    };
   }
 
   private withSteps(number: number, steps: readonly TrackStep[]): TrackProgram {
